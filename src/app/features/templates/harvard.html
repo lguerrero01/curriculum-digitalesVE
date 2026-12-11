@@ -14,11 +14,11 @@
         </div>
       </header>
     }
-    <app-cv-section class="summary" [richEntries]="cv.perfil" />
+    <app-cv-section class="summary" [entries]="cv.perfil ? [cv.perfil] : []" />
     <app-cv-section heading="Formación académica" [entries]="cv.formacion" bullets />
     <app-cv-section heading="Cursos y certificaciones" [entries]="cv.cursos" bullets />
-    <app-cv-section heading="Habilidades" [richEntries]="cv.habilidades" bullets />
-    <app-cv-section heading="Aptitudes" [richEntries]="cv.aptitudes" bullets />
+    <app-cv-section heading="Habilidades" [entries]="cv.habilidades" bullets />
+    <app-cv-section heading="Aptitudes" [entries]="cv.aptitudes" bullets />
     <app-cv-section heading="Idiomas" [entries]="cv.idiomas" bullets />
     <app-cv-section heading="Experiencia laboral" [jobs]="firstPageJobs()" />
   </article>
@@ -26,8 +26,8 @@
     <article class="page page-continuation">
       <div>
         <app-cv-section [jobs]="laterJobs()" />
-        <app-cv-section class="objective" heading="Objetivo profesional" [richEntries]="cv.objetivo" />
-        <app-cv-section [heading]="cv.adicionalTitulo" [richEntries]="cv.adicional" [visible]="cv.adicionalVisible" />
+        <app-cv-section class="objective" heading="Objetivo profesional" [entries]="cv.objetivo ? [cv.objetivo] : []" />
+        <app-cv-section [heading]="cv.adicionalTitulo" [entries]="cv.adicional ? [cv.adicional] : []" [visible]="cv.adicionalVisible" />
         <app-cv-section heading="Referencias" [entries]="cv.referencias" [bullets]="!withPhoto()" />
       </div>
       @if (cv.nombre) { <div class="signature">{{ cv.nombre }}</div> }

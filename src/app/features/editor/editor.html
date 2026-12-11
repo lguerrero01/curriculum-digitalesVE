@@ -28,11 +28,11 @@
   </details>
   <details>
     <summary>Habilidades técnicas</summary>
-    <div class="section-content"><app-list-fields [fields]="form.habilidadesTecnicas" label="Habilidad" /></div>
+    <div class="section-content"><app-list-fields field="habilidadesTecnicas" [fields]="form.habilidadesTecnicas" label="Habilidad" /></div>
   </details>
   <details>
     <summary>Aptitudes profesionales</summary>
-    <div class="section-content"><app-list-fields [fields]="form.aptitudes" label="Aptitud" /></div>
+    <div class="section-content"><app-list-fields field="aptitudes" [fields]="form.aptitudes" label="Aptitud" /></div>
   </details>
   @for (section of rowSections; track section.key) {
     <details>
@@ -44,7 +44,7 @@
             <legend>{{ section.legend }} {{ i + 1 }}</legend>
             @for (field of section.fields; track field.name) {
               @if (row[field.name]; as control) {
-                <label>{{ field.label }}<input [type]="'type' in field ? field.type : 'text'" [formField]="control"></label>
+                <label>{{ field.label }}<input [type]="field.type ?? 'text'" [formField]="control"></label>
               }
             }
             @if (row.resumen; as resumen) {

@@ -1,4 +1,4 @@
-import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 
 interface InstallPromptEvent extends Event {
   prompt(): Promise<{ outcome: 'accepted' | 'dismissed' }>;
@@ -19,23 +19,20 @@ export class InstallService {
 
   readonly installed = computed(() => this.installationConfirmed() || this.standalone());
   readonly showIosInstructions = computed(() => this.iosSafari && !this.pendingPrompt() && !this.installed());
-  readonly canInstall = computed(() => !this.installed() && (this.pendingPrompt() !== null || this.showIosInstructions()));
+  readonly canInstall = computed(() => this.showIosInstructions() || (this.pendingPrompt() !== null && !this.installed()));
 
   constructor() {
-    const listeners = new AbortController();
-    const options = { signal: listeners.signal };
     window.addEventListener('beforeinstallprompt', event => {
       event.preventDefault();
       this.pendingPrompt.set(event as InstallPromptEvent);
-    }, options);
+    });
     window.addEventListener('appinstalled', () => {
       this.installationConfirmed.set(true);
       this.pendingPrompt.set(null);
-    }, options);
+    });
     this.standaloneMode?.addEventListener('change', event => {
       this.standalone.set(event.matches || this.navigator.standalone === true);
-    }, options);
-    inject(DestroyRef).onDestroy(() => listeners.abort());
+    });
   }
 
   async install(): Promise<void> {

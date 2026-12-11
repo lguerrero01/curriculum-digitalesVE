@@ -1,7 +1,13 @@
 import type { Paragraph, TextRun } from 'docx';
-import { richFragment, sanitizeRich } from './rich-text';
+import { richFragment } from './rich-text';
+import { lines } from './text';
 
 export function richToWord(html: string, docx: Pick<typeof import('docx'), 'Paragraph' | 'TextRun'>, bullet = false): Paragraph[] {
+  const fragment = richFragment(html);
+  if (!fragment.childElementCount) {
+    return lines(fragment.textContent ?? '').map(text => new docx.Paragraph({ text, spacing: { after: 100 } }));
+  }
+
   const paragraphs: Paragraph[] = [];
   let runs: TextRun[] = [];
   let nextBullet = bullet;
@@ -27,26 +33,26 @@ export function richToWord(html: string, docx: Pick<typeof import('docx'), 'Para
       }
       return;
     }
-    switch (node.nodeName) {
+    const name = node.nodeName;
+    const block = ['P', 'UL', 'LI'].includes(name);
+    if (block) flush();
+    switch (name) {
       case 'BR':
         if (node.parentNode?.childNodes.length !== 1) runs.push(new docx.TextRun({ break: 1, ...format }));
         return;
       case 'STRONG': format = { ...format, bold: true }; break;
       case 'EM': format = { ...format, italics: true }; break;
       case 'U': format = { ...format, underline: {} }; break;
-      case 'P':
-      case 'UL':
-      case 'LI': flush(); break;
     }
-    if (node.nodeName === 'LI') nextBullet = true;
+    if (name === 'LI') nextBullet = true;
     for (const child of node.childNodes) visit(child, format);
-    if (node.nodeName === 'P' || node.nodeName === 'LI' || node.nodeName === 'UL') {
-      flush(node.nodeName === 'P');
-      if (node.nodeName === 'LI') nextBullet = false;
+    if (block) {
+      flush(name === 'P');
+      if (name === 'LI') nextBullet = false;
     }
   }
 
-  visit(richFragment(sanitizeRich(html)));
+  visit(fragment);
   flush();
   return paragraphs;
 }

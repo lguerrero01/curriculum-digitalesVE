@@ -13,7 +13,7 @@ import { CvSection } from './cv-section';
       @if (cv.contacto.length) { <p>{{ cv.contacto.join(' | ') }}</p> }
       @for (section of sections(); track $index) {
         <app-cv-section [heading]="section.heading" [entries]="section.entries ?? []"
-          [richEntries]="section.richEntries ?? []" [jobs]="section.jobs ?? []" [bullets]="section.bullets" [visible]="section.visible ?? false" />
+          [jobs]="section.jobs ?? []" [bullets]="section.bullets" [visible]="section.visible ?? false" />
       }
     </article>
   `,

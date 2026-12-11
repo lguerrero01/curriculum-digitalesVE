@@ -2,7 +2,7 @@ import { Component, inject, linkedSignal, model } from '@angular/core';
 import { FieldTree, form, FormField, FormValueControl, transformedValue } from '@angular/forms/signals';
 import { cursoVacio, CvModel, experienciaVacia, formacionVacia, imageDataUrl, referenciaVacia } from '../../core/models/cv.model';
 import { CvStore } from '../../core/services/cv-store.service';
-import { lines } from '../../core/utils/cv-content';
+import { lines } from '../../core/utils/text';
 import { ListFields } from '../../shared/list-fields/list-fields';
 import { RichText } from '../../shared/rich-text/rich-text';
 import { WordCounter } from '../../shared/word-counter/word-counter';
@@ -47,6 +47,9 @@ const rowSections = [
 type RowSection = typeof rowSections[number];
 type RowKey = RowSection['key'];
 type RowField = RowSection['fields'][number]['name'] | 'resumen';
+type EditorSection = Omit<RowSection, 'fields'> & {
+  fields: readonly { name: RowField; label: string; type?: 'tel' | 'email' }[];
+};
 
 @Component({
   selector: 'app-editor',
@@ -56,7 +59,7 @@ type RowField = RowSection['fields'][number]['name'] | 'resumen';
 export class Editor {
   private readonly store = inject(CvStore);
   protected readonly form = form(this.store.draft);
-  protected readonly rowSections = rowSections;
+  protected readonly rowSections: readonly EditorSection[] = rowSections;
   protected readonly photoError = linkedSignal(() => {
     this.store.replacementRevision();
     return '';

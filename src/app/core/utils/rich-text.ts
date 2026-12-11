@@ -2,9 +2,11 @@ const allowed = new Set(['p', 'br', 'strong', 'em', 'u', 'ul', 'li']);
 const discarded = new Set(['script', 'style', 'template', 'iframe', 'object', 'svg', 'math']);
 const markup = /<!--|<\/?[a-z][\w:-]*(?=[\s/>])[^>]*>/i;
 
-function escapeText(text: string): string {
+export function escapeText(text: string): string {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
+
+export const singleLine = (text: string): string => text.replace(/[\r\n]+/g, ' ');
 
 export function richFragment(html: string): DocumentFragment {
   const template = document.createElement('template');
@@ -15,14 +17,14 @@ export function richFragment(html: string): DocumentFragment {
 export function sanitizeRich(html: string, inline = false): string {
   if (!html.trim()) return '';
   if (!markup.test(html)) {
-    const text = escapeText(html).replace(/\r\n?|\n/g, inline ? ' ' : '<br>');
+    const text = escapeText(inline ? singleLine(html) : html.replace(/\r\n?|\n/g, '\n')).replaceAll('\n', '<br>');
     return '<p>' + text + '</p>';
   }
 
   function serialize(node: Node): string {
     if (node.nodeType === Node.TEXT_NODE) {
       const text = node.textContent ?? '';
-      return escapeText(inline ? text.replace(/[\r\n]+/g, ' ') : text);
+      return escapeText(inline ? singleLine(text) : text);
     }
     if (!(node instanceof Element)) return '';
     const tag = ({ b: 'strong', i: 'em', ol: 'ul', div: 'p' } as Record<string, string>)[node.localName] ?? node.localName;
@@ -48,7 +50,9 @@ export function richToPlain(html: string): string {
     if (node.nodeName === 'P' || node.nodeName === 'UL') return '\n' + text + '\n';
     return text;
   }
-  return read(richFragment(sanitizeRich(html))).replace(/\n[ \t]*\n+/g, '\n').trim();
+  return read(richFragment(html)).replace(/\n[ \t]*\n+/g, '\n').trim();
 }
 
-export const isRichEmpty = (html: string): boolean => !richToPlain(html);
+export const isRichEmpty = (html: string): boolean => !html || !richFragment(html).textContent?.trim();
+
+export const richList = (values: string[]): string[] => values.filter(value => !isRichEmpty(value));

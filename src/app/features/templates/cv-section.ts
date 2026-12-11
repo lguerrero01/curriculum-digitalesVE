@@ -1,16 +1,13 @@
-import { booleanAttribute, Component, input } from '@angular/core';
-import { CvContent } from '../../core/utils/cv-content';
+import { booleanAttribute, Component, computed, input } from '@angular/core';
+import { CvContent, sectionVisible } from '../../core/utils/cv-content';
 
 @Component({
   selector: 'app-cv-section',
   template: `
-    @if (visible() || entries().length || richEntries().length || jobs().length) {
+    @if (hasContent()) {
       <section>
         @if (heading()) { <h2>{{ heading() }}</h2> }
         @for (entry of entries(); track $index) {
-          <p class="entry" [class.bullet]="bullets()">{{ entry }}</p>
-        }
-        @for (entry of richEntries(); track $index) {
           <div class="entry rich-content" [class.bullet]="bullets()" [innerHTML]="entry"></div>
         }
         @for (job of jobs(); track $index) {
@@ -37,7 +34,7 @@ import { CvContent } from '../../core/utils/cv-content';
     .company::before { content: var(--company-prefix, none); }
     .meta { font-weight: 700; break-after: avoid; }
     .description { text-align: var(--description-align, left); margin-top: .5mm; white-space: pre-line; }
-    .rich-content { white-space: pre-wrap; }
+    .description.rich-content, .entry:has(> *) { white-space: pre-wrap; }
     :host ::ng-deep .rich-content p { margin: 0; }
     :host ::ng-deep .rich-content ul { margin: 0; padding-inline-start: 1.4em; list-style: disc; }
     :host ::ng-deep .rich-content li { text-indent: 0; }
@@ -48,7 +45,9 @@ export class CvSection {
   readonly heading = input('');
   readonly visible = input(false, { transform: booleanAttribute });
   readonly entries = input<string[]>([]);
-  readonly richEntries = input<string[]>([]);
   readonly jobs = input<CvContent['experiencias']>([]);
   readonly bullets = input(false, { transform: booleanAttribute });
+  protected readonly hasContent = computed(() => sectionVisible({
+    visible: this.visible(), entries: this.entries(), jobs: this.jobs(),
+  }));
 }

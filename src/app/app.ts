@@ -1,6 +1,7 @@
 import { Component, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { SwUpdate } from '@angular/service-worker';
+import { EMPTY, filter, map } from 'rxjs';
 import { plantillaLabels, plantillas } from './core/models/cv.model';
 import { CvStore } from './core/services/cv-store.service';
 import { ExportService } from './core/services/export.service';
@@ -22,7 +23,10 @@ export class App {
   private readonly exporter = inject(ExportService);
   protected readonly installer = inject(InstallService);
   private readonly updates = inject(SwUpdate, { optional: true });
-  protected readonly updateReady = signal(false);
+  protected readonly updateReady = toSignal(
+    (this.updates?.versionUpdates ?? EMPTY).pipe(filter(event => event.type === 'VERSION_READY'), map(() => true)),
+    { initialValue: false },
+  );
   protected readonly plantillas = plantillas;
   protected readonly plantillaLabels = plantillaLabels;
   protected readonly tab = signal<'editor' | 'preview'>('editor');
@@ -33,11 +37,6 @@ export class App {
   private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
 
   constructor() {
-    if (this.updates?.isEnabled) {
-      this.updates.versionUpdates.pipe(takeUntilDestroyed()).subscribe(event => {
-        if (event.type === 'VERSION_READY') this.updateReady.set(true);
-      });
-    }
     effect(cleanup => {
       const frame = this.frame().nativeElement;
       const observer = new ResizeObserver(([entry]) => {

@@ -22,8 +22,9 @@ app-rich-text {
     white-space: pre-wrap;
     border-radius: 7px;
   }
-  .ql-editor p, .ql-editor ol { margin: 0; }
-  .ql-editor ol { padding-inline-start: 1.4em; list-style: disc; }
+  .ql-editor p, .ql-editor ol, .ql-editor ul { margin: 0; }
+  .ql-editor ol, .ql-editor ul { padding-inline-start: 1.4em; list-style: disc; }
+  .ql-editor:focus { outline: none; }
   .ql-editor .ql-ui { display: none; }
   .rich-toolbar {
     display: flex;

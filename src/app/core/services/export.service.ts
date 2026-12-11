@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CvModel } from '../models/cv.model';
-import { atsSections, cvContent, lines, nonempty } from '../utils/cv-content';
-import { richToPlain } from '../utils/rich-text';
+import { atsSections, cvContent, sectionVisible } from '../utils/cv-content';
+import { nonempty } from '../utils/text';
 import { richToWord } from '../utils/rich-text-docx';
 
 @Injectable({ providedIn: 'root' })
@@ -25,10 +25,9 @@ export class ExportService {
     add(cv.cargo);
     add(cv.contacto.join(' | '));
     for (const section of atsSections(cv)) {
-      if (!(section.visible || section.entries?.length || section.richEntries?.length || section.jobs?.length)) continue;
+      if (!sectionVisible(section)) continue;
       add(section.heading, HeadingLevel.HEADING_2);
-      section.entries?.flatMap(lines).forEach(line => add(line));
-      for (const entry of section.richEntries ?? []) children.push(...richToWord(entry, docx, section.bullets));
+      for (const entry of section.entries ?? []) children.push(...richToWord(entry, docx, section.bullets));
       for (const job of section.jobs ?? []) {
         add(nonempty([job.empresa, job.cargo]).join(' | '), HeadingLevel.HEADING_3);
         add(job.fechas);
@@ -43,6 +42,6 @@ export class ExportService {
   }
 
   private fileName(name: string): string {
-    return richToPlain(name).normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9_-]+/gi, '_').replace(/^_+|_+$/g, '') || 'Curriculum';
+    return name.normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9_-]+/gi, '_').replace(/^_+|_+$/g, '') || 'Curriculum';
   }
 }
