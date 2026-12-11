@@ -20,21 +20,24 @@ export interface CvModel {
   experiencias: { empresa: string; cargo: string; fechas: string; ubicacion: string; resumen: string }[];
   formacion: { institucion: string; titulo: string; fechas: string }[];
   cursos: { nombre: string; entidad: string; fecha: string }[];
+  referencias: Referencia[];
   idiomas: string[];
   plantilla: Plantilla;
-  adicional: { titulo: string; contenido: string; referencias: string };
+  adicional: { titulo: string; contenido: string };
 }
 
 export const experienciaVacia = { empresa: '', cargo: '', fechas: '', ubicacion: '', resumen: '' };
 export const formacionVacia = { institucion: '', titulo: '', fechas: '' };
 export const cursoVacio = { nombre: '', entidad: '', fecha: '' };
+export const referenciaVacia = { nombre: '', relacion: '', empresa: '', telefono: '', email: '' };
+export type Referencia = typeof referenciaVacia;
 
 export function createEmptyCv(): CvModel {
   return {
     personal: { nombre: '', cargo: '', email: '', telefono: '', ubicacion: '', linkedin: '', foto: '' },
     perfil: '', objetivo: '', habilidadesTecnicas: Array<string>(SKILL_SLOTS).fill(''),
-    aptitudes: Array<string>(SKILL_SLOTS).fill(''), experiencias: [], formacion: [], cursos: [], idiomas: [],
-    plantilla: 'ejecutiva', adicional: { titulo: '', contenido: '', referencias: '' },
+    aptitudes: Array<string>(SKILL_SLOTS).fill(''), experiencias: [], formacion: [], cursos: [], referencias: [], idiomas: [],
+    plantilla: 'ejecutiva', adicional: { titulo: '', contenido: '' },
   };
 }
 
@@ -71,7 +74,16 @@ export function parseCv(value: unknown): CvModel {
   if (personal.foto && !imageDataUrl.test(personal.foto)) throw new Error('La fotografía debe ser una imagen válida en formato data URL.');
   const plantilla = (data['plantilla'] ?? defaults.plantilla) as Plantilla;
   if (!plantillas.includes(plantilla)) throw new Error('La plantilla indicada no existe.');
-  const adicional = row(defaults.adicional, data['adicional']);
+  const adicionalData = object(data['adicional'] ?? {});
+  const adicional = row(defaults.adicional, adicionalData);
+  const referencias = data['referencias'] === undefined
+    ? string(adicionalData['referencias']).split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
+      const [nombre, relacion = '', ...contacto] = line.split('|').map(part => part.trim());
+      const dato = contacto.join(' | ');
+      const esEmail = contacto[0]?.includes('@');
+      return { ...referenciaVacia, nombre, relacion, telefono: esEmail ? '' : dato, email: esEmail ? dato : '' };
+    })
+    : array(data['referencias']).map(value => row(referenciaVacia, value));
   return {
     personal, plantilla, perfil: sanitizeRich(string(data['perfil'])), objetivo: sanitizeRich(string(data['objetivo'])),
     habilidadesTecnicas: skillSlots(data['habilidadesTecnicas']), aptitudes: skillSlots(data['aptitudes']),
@@ -81,6 +93,7 @@ export function parseCv(value: unknown): CvModel {
     }),
     formacion: array(data['formacion']).map(value => row(formacionVacia, value)),
     cursos: array(data['cursos']).map(value => row(cursoVacio, value)),
+    referencias,
     idiomas: array(data['idiomas']).map(string),
     adicional: { ...adicional, contenido: sanitizeRich(adicional.contenido) },
   };

@@ -1,7 +1,10 @@
 import { Component, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SwUpdate } from '@angular/service-worker';
 import { plantillaLabels, plantillas } from './core/models/cv.model';
 import { CvStore } from './core/services/cv-store.service';
 import { ExportService } from './core/services/export.service';
+import { InstallService } from './core/services/install.service';
 import { AiModal } from './features/ai-modal/ai-modal';
 import { Editor } from './features/editor/editor';
 import { TemplateSwitcher } from './features/templates/template-switcher';
@@ -17,6 +20,9 @@ const letterWidthPx = 816;
 export class App {
   protected readonly store = inject(CvStore);
   private readonly exporter = inject(ExportService);
+  protected readonly installer = inject(InstallService);
+  private readonly updates = inject(SwUpdate, { optional: true });
+  protected readonly updateReady = signal(false);
   protected readonly plantillas = plantillas;
   protected readonly plantillaLabels = plantillaLabels;
   protected readonly tab = signal<'editor' | 'preview'>('editor');
@@ -27,6 +33,11 @@ export class App {
   private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
 
   constructor() {
+    if (this.updates?.isEnabled) {
+      this.updates.versionUpdates.pipe(takeUntilDestroyed()).subscribe(event => {
+        if (event.type === 'VERSION_READY') this.updateReady.set(true);
+      });
+    }
     effect(cleanup => {
       const frame = this.frame().nativeElement;
       const observer = new ResizeObserver(([entry]) => {
@@ -35,6 +46,22 @@ export class App {
       observer.observe(frame);
       cleanup(() => observer.disconnect());
     });
+  }
+
+  protected async installApp(dialog: HTMLDialogElement): Promise<void> {
+    if (this.installer.showIosInstructions()) {
+      dialog.showModal();
+      return;
+    }
+    try {
+      await this.installer.install();
+    } catch {
+      this.error.set('No se pudo abrir la instalación de la app.');
+    }
+  }
+
+  protected reloadApp(): void {
+    window.location.reload();
   }
 
   protected changeTab(event: KeyboardEvent, editor: HTMLButtonElement, preview: HTMLButtonElement): void {

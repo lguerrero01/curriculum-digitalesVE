@@ -30,7 +30,11 @@ export function cvContent(cv: CvModel) {
     adicionalTitulo: cv.adicional.titulo.trim() || 'Información adicional',
     adicional: richEntries([cv.adicional.contenido]),
     adicionalVisible: Boolean(cv.adicional.titulo.trim()) || !isRichEmpty(cv.adicional.contenido),
-    referencias: lines(cv.adicional.referencias),
+    referencias: nonempty(cv.referencias.map(item => {
+      const detalle = nonempty([item.relacion, item.empresa]).join(', ');
+      const identidad = nonempty([item.nombre, detalle]).join(' — ');
+      return nonempty([identidad, item.telefono, item.email]).join(' | ');
+    })),
   };
 }
 

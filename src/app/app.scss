@@ -2,6 +2,8 @@
 .brand { display: flex; align-items: center; gap: var(--space-sm); color: var(--color-primary); font-family: Poppins, sans-serif; font-weight: 700; }
 .brand-icon { display: grid; place-items: center; background: var(--color-primary); color: white; width: 36px; height: 36px; border-radius: 8px; }
 .workspace { max-width: 1600px; margin: auto; padding: clamp(16px, 4vw, 56px); }
+.install-dialog { width: min(370px, calc(100% - 32px)); }
+.update-notice { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md); color: var(--color-muted); }
 .intro { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-lg); }
 .intro h1 { margin: 0; font: 700 clamp(1.5rem, 3vw, 2.25rem)/1.2 Poppins, sans-serif; }
 .intro p { color: var(--color-muted); margin: 6px 0 0; }

@@ -1,6 +1,6 @@
 import { Component, inject, linkedSignal, model } from '@angular/core';
 import { FieldTree, form, FormField, FormValueControl, transformedValue } from '@angular/forms/signals';
-import { cursoVacio, CvModel, experienciaVacia, formacionVacia, imageDataUrl } from '../../core/models/cv.model';
+import { cursoVacio, CvModel, experienciaVacia, formacionVacia, imageDataUrl, referenciaVacia } from '../../core/models/cv.model';
 import { CvStore } from '../../core/services/cv-store.service';
 import { lines } from '../../core/utils/cv-content';
 import { ListFields } from '../../shared/list-fields/list-fields';
@@ -35,6 +35,12 @@ const rowSections = [
     key: 'cursos', title: 'Cursos y certificaciones', legend: 'Curso', empty: cursoVacio,
     fields: [{ name: 'nombre', label: 'Nombre' }, { name: 'entidad', label: 'Entidad' },
       { name: 'fecha', label: 'Fecha' }],
+  },
+  {
+    key: 'referencias', title: 'Referencias personales', legend: 'Referencia', empty: referenciaVacia,
+    fields: [{ name: 'nombre', label: 'Nombre' }, { name: 'relacion', label: 'Cargo o relación' },
+      { name: 'empresa', label: 'Empresa' }, { name: 'telefono', label: 'Teléfono', type: 'tel' },
+      { name: 'email', label: 'Correo', type: 'email' }],
   },
 ] as const;
 

@@ -1,6 +1,6 @@
 # Curriculum Digitales VE
 
-Aplicación Angular 22 para editar currículums en español. Incluye borrador local, vista previa en tamaño carta y soporte PWA básico. Las ediciones se reflejan en la vista previa y se guardan en este navegador.
+Aplicación Angular 22 instalable para editar currículums en español. Incluye borrador local y vista previa en tamaño carta. Las ediciones se reflejan en la vista previa y se guardan en este navegador.
 
 ## Requisitos y comandos
 
@@ -33,7 +33,15 @@ $env:CI = 'true'
 | `src/app/features/templates` | Selector, cuatro plantillas y renderizado compartido de secciones. |
 | `src/app/features/ai-modal` | Diálogo para copiar el prompt y aplicar la respuesta JSON. |
 
-`CvModel` contiene los datos personales (incluida la foto como data URL), perfil, objetivo, ocho espacios para habilidades técnicas, ocho para aptitudes, listas de experiencias, formación, cursos e idiomas, apartados adicionales y la plantilla seleccionada. `createEmptyCv()` genera un borrador vacío. Las plantillas son `ejecutiva`, `harvard`, `harvard-sin-foto` y `ats`.
+`CvModel` contiene los datos personales (incluida la foto como data URL), perfil, objetivo, ocho espacios para habilidades técnicas, ocho para aptitudes, listas de experiencias, formación, cursos, referencias personales e idiomas, apartados adicionales y la plantilla seleccionada. Cada elemento de `referencias` guarda nombre, cargo o relación, empresa, teléfono y correo. Al abrir un borrador o importar un JSON antiguo, el texto de referencias se convierte a la lista de contactos. `createEmptyCv()` genera un borrador vacío. Las plantillas son `ejecutiva`, `harvard`, `harvard-sin-foto` y `ats`.
+
+## Instalar la app
+
+- En Chrome o Edge para Android y escritorio, pulsa **Instalar app** cuando aparezca en el encabezado y confirma en el navegador.
+- En iPhone o iPad, abre la web en Safari y selecciona **Compartir → Agregar a pantalla de inicio**. El botón **Instalar app** muestra estos pasos.
+- Cuando aparezca el aviso de una nueva versión, pulsa **Actualizar** para recargar la app.
+
+Para publicar con los iconos de marca, exporta `public/icons/icon.svg` a los tamaños PNG de tipo `any` del manifest y `public/icons/icon-maskable.svg` a `maskable-192x192.png` y `maskable-512x512.png` dentro de `public/icons/`.
 
 ## Optimizar con IA
 

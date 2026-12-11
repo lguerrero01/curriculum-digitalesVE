@@ -44,7 +44,7 @@
             <legend>{{ section.legend }} {{ i + 1 }}</legend>
             @for (field of section.fields; track field.name) {
               @if (row[field.name]; as control) {
-                <label>{{ field.label }}<input [formField]="control"></label>
+                <label>{{ field.label }}<input [type]="'type' in field ? field.type : 'text'" [formField]="control"></label>
               }
             }
             @if (row.resumen; as resumen) {
@@ -65,7 +65,6 @@
       <div class="stack">
         <label>Subtítulo personalizado<input [formField]="form.adicional.titulo"></label>
         <app-rich-text label="Contenido del apartado personalizado" [formField]="form.adicional.contenido" />
-        <label>Referencias, una por línea<textarea rows="3" [formField]="form.adicional.referencias"></textarea></label>
       </div>
     </div>
   </details>

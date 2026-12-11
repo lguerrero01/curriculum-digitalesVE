@@ -6,11 +6,27 @@
     <span>Curriculum Digitales VE</span>
   </div>
   <div class="actions">
+    @if (installer.canInstall()) {
+      <button type="button" (click)="installApp(installHelp)" [attr.aria-haspopup]="installer.showIosInstructions() ? 'dialog' : null">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
+        Instalar app
+      </button>
+    }
     <input #draft hidden type="file" accept=".json,application/json" (change)="importDraft(draft)">
     <button type="button" (click)="draft.click()">Importar JSON</button>
     <button type="button" (click)="downloadDraft()">Descargar JSON</button>
   </div>
 </header>
+
+<dialog #installHelp class="install-dialog no-print" aria-labelledby="install-title">
+  <div class="dialog-heading">
+    <h2 id="install-title">Instalar app</h2>
+  </div>
+  <form method="dialog" class="stack">
+    <p>En Safari, toca <strong>Compartir → Agregar a pantalla de inicio</strong>.</p>
+    <button type="submit">Cerrar</button>
+  </form>
+</dialog>
 
 <main class="workspace">
   <div class="intro no-print">
@@ -27,6 +43,12 @@
   @if (store.storageError()) { <p class="error no-print" role="alert">{{ store.storageError() }}</p> }
   @if (error()) { <p class="error no-print" role="alert">{{ error() }}</p> }
   @if (notice()) { <p class="no-print" role="status">{{ notice() }}</p> }
+  @if (updateReady()) {
+    <div class="update-notice no-print">
+      <span role="status">Hay una nueva versión disponible.</span>
+      <button type="button" (click)="reloadApp()">Actualizar</button>
+    </div>
+  }
 
   <div class="tabs no-print" role="tablist" aria-label="Editor y vista previa" (keydown)="changeTab($event, editorTab, previewTab)">
     <button #editorTab id="editor-tab" type="button" role="tab" aria-controls="editor-panel" [attr.aria-selected]="tab() === 'editor'" [tabindex]="tab() === 'editor' ? 0 : -1" (click)="tab.set('editor')">Editor</button>
