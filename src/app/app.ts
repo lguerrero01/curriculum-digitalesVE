@@ -104,6 +104,13 @@ export class App {
     }
   }
 
+  protected clearForm(): void {
+    if (!confirm('¿Borrar todos los datos del formulario? Descarga el JSON antes si quieres conservarlos.')) return;
+    this.store.clear();
+    this.error.set('');
+    this.notice.set('Formulario limpio.');
+  }
+
   protected async downloadDraft(): Promise<void> {
     this.error.set('');
     try {

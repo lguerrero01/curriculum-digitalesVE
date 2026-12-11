@@ -45,6 +45,12 @@ export class CvStore {
     this.revision.update(value => value + 1);
   }
 
+  /** Vacía el contenido y conserva plantilla, color y alineación. */
+  clear(): void {
+    const { plantilla, colorPrincipal, alineacion } = this.cv();
+    this.replace({ ...createEmptyCv(), plantilla, colorPrincipal, alineacion });
+  }
+
   importJson(text: string): void {
     this.replace(parseCvJson(text));
   }

@@ -10,6 +10,7 @@
     <input #draft hidden type="file" accept=".json,application/json" (change)="importDraft(draft)">
     <button type="button" (click)="draft.click()">Importar JSON</button>
     <button type="button" (click)="downloadDraft()">Descargar JSON</button>
+    <button type="button" (click)="clearForm()">Limpiar formulario</button>
   </div>
 </header>
 
