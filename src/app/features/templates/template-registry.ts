@@ -5,7 +5,7 @@ import { Ejecutiva } from './ejecutiva';
 import { HarvardLayout } from './harvard';
 import { ModernLayout } from './modern-layout';
 
-export type ModernVariant = 'moderna' | 'lateral' | 'timeline' | 'elegante' | 'compacta';
+export type ModernVariant = 'moderna' | 'lateral' | 'timeline' | 'elegante' | 'compacta' | 'suiza' | 'monograma';
 
 export interface TemplateSpec {
   id: Plantilla;
@@ -73,5 +73,14 @@ export const templateRegistry: Record<Plantilla, TemplateSpec> = {
   compacta: {
     ...modern, id: 'compacta', label: 'Compacta Tech', inputs: { variant: 'compacta', contactLayout: 'column' },
     accentDefault: '#7C3AED',
+  },
+  suiza: {
+    ...modern, id: 'suiza', label: 'Suiza (grilla)', inputs: { variant: 'suiza', contactLayout: 'inline' },
+    accentDefault: '#DC2626', skillsDisplay: 'columns', headings: shortSkillHeadings,
+  },
+  monograma: {
+    ...modern, id: 'monograma', label: 'Monograma', inputs: { variant: 'monograma', contactLayout: 'column' },
+    accentDefault: '#0E7490', photoSlot: 'header', headings: shortSkillHeadings,
+    zonas: { main: allSections.filter(id => !lateralSidebar.includes(id)), sidebar: lateralSidebar },
   },
 };

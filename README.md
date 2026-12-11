@@ -50,6 +50,8 @@ En **Datos personales** puedes añadir sitio web (`sitioWeb`), GitHub, Instagram
 | Modernas | Trayectoria | `timeline` |
 | Modernas | Elegante Serif | `elegante` |
 | Modernas | Compacta Tech | `compacta` |
+| Modernas | Suiza (grilla) | `suiza` |
+| Modernas | Monograma | `monograma` |
 
 `colorPrincipal` guarda el acento elegido como `#RRGGBB`. Con una cadena vacía, la vista previa y la impresión usan el color de la plantilla y Word usa `#075487` en los títulos de sección. Word conserva la estructura ATS común.
 

@@ -1,0 +1,44 @@
+:host(.monograma) {
+  .cv {
+    --accent: var(--cv-accent);
+    --heading-tracking: .035em;
+    --tag-radius: 5mm;
+  }
+
+  .has-sidebar {
+    display: grid;
+    grid-template: 'header header' auto 'sidebar main' 1fr / 2.3in minmax(0, 1fr);
+    column-gap: 6mm;
+  }
+
+  header { grid-area: header; text-align: center; }
+  h1 { letter-spacing: .045em; }
+  .has-sidebar .main { grid-area: main; padding-block-start: 3mm; }
+
+  aside {
+    grid-area: sidebar;
+    padding: 3mm 4mm;
+    background: color-mix(in srgb, var(--accent) 7%, white);
+    font-size: 9pt;
+    --heading-size: 10pt;
+    --contact-gap: 1mm;
+  }
+
+  .contact { margin: 0 0 5mm; }
+  .monogram, .photo {
+    width: .88in;
+    margin: 0 auto 3mm;
+    border: 1px solid var(--accent);
+  }
+  .monogram {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    color: var(--accent);
+    font-size: 18pt;
+    font-weight: 700;
+    letter-spacing: .06em;
+  }
+  .photo { height: auto; aspect-ratio: var(--photo-ratio, 3 / 4); }
+}

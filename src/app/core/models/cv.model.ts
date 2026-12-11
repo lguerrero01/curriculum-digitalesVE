@@ -3,7 +3,7 @@ import { lines } from '../utils/text';
 
 import { normalizeAccent } from '../utils/color';
 
-export const plantillas = ['ejecutiva', 'harvard', 'harvard-sin-foto', 'ats', 'moderna', 'lateral', 'timeline', 'elegante', 'compacta'] as const;
+export const plantillas = ['ejecutiva', 'harvard', 'harvard-sin-foto', 'ats', 'moderna', 'lateral', 'timeline', 'elegante', 'compacta', 'suiza', 'monograma'] as const;
 export type Plantilla = typeof plantillas[number];
 
 export const SKILL_TARGET = 8;

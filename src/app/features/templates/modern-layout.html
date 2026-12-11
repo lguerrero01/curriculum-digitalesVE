@@ -1,25 +1,16 @@
 @let cv = content();
+@let centeredHeader = variant() === 'monograma';
 @let showSidebar = spec().zonas.sidebar.length > 0;
 @let headerPhoto = spec().photoSlot === 'header' && cv.foto;
 @let sidebarPhoto = spec().photoSlot === 'sidebar' && cv.foto;
 @let hasSidebar = showSidebar && (sidebarPhoto || cv.contacto.length || sections().sidebar.length);
 <article class="cv page" [class.has-sidebar]="hasSidebar">
+  @if (centeredHeader) {
+    <ng-container [ngTemplateOutlet]="identityHeader" />
+  }
   <div class="main">
-    @if (cv.nombre || cv.cargo || (!showSidebar && cv.contacto.length) || headerPhoto) {
-      <header>
-        @if (headerPhoto) {
-          <img class="photo" [src]="cv.foto" alt="Fotografía profesional">
-        }
-        @if (cv.nombre || cv.cargo) {
-          <div class="identity">
-            @if (cv.nombre) { <h1>{{ cv.nombre }}</h1> }
-            @if (cv.cargo) { <p class="headline">{{ cv.cargo }}</p> }
-          </div>
-        }
-        @if (!showSidebar && cv.contacto.length) {
-          <ng-container [ngTemplateOutlet]="contact" />
-        }
-      </header>
+    @if (!centeredHeader) {
+      <ng-container [ngTemplateOutlet]="identityHeader" />
     }
     <div class="sections">
       <ng-container [ngTemplateOutlet]="sectionList" [ngTemplateOutletContext]="{ $implicit: sections().main }" />
@@ -33,6 +24,27 @@
     </aside>
   }
 </article>
+
+<ng-template #identityHeader>
+  @if (cv.nombre || cv.cargo || (!showSidebar && cv.contacto.length) || headerPhoto) {
+    <header>
+      @if (headerPhoto) {
+        <img class="photo" [src]="cv.foto" alt="Fotografía profesional">
+      } @else if (centeredHeader && monogram()) {
+        <span class="monogram" aria-hidden="true">{{ monogram() }}</span>
+      }
+      @if (cv.nombre || cv.cargo) {
+        <div class="identity">
+          @if (cv.nombre) { <h1>{{ cv.nombre }}</h1> }
+          @if (cv.cargo) { <p class="headline">{{ cv.cargo }}</p> }
+        </div>
+      }
+      @if (!showSidebar && cv.contacto.length) {
+        <ng-container [ngTemplateOutlet]="contact" />
+      }
+    </header>
+  }
+</ng-template>
 
 <ng-template #contact>
   <app-contact-list class="contact" [items]="cv.contacto" [showIcons]="cv.mostrarIconos"

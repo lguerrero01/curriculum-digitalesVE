@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { CvContent } from '../../core/utils/cv-content';
+import { initials } from '../../core/utils/initials';
 import { ContactList } from '../../shared/contact-list/contact-list';
 import { CvSection } from './cv-section';
 import { layoutSections } from './layout-sections';
@@ -14,6 +15,7 @@ import type { ModernVariant, TemplateSpec } from './template-registry';
   styleUrls: [
     './modern-layout.scss', './moderna.scss', './lateral.scss',
     './timeline.scss', './elegante.scss', './compacta.scss',
+    './suiza.scss', './monograma.scss',
   ],
 })
 export class ModernLayout {
@@ -23,4 +25,5 @@ export class ModernLayout {
   readonly contactLayout = input<'inline' | 'column'>('inline');
 
   protected readonly sections = computed(() => layoutSections(this.content(), this.spec()));
+  protected readonly monogram = computed(() => initials(this.content().nombre));
 }

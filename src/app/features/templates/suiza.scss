@@ -1,0 +1,21 @@
+:host(.suiza) {
+  .cv {
+    --accent: var(--cv-accent);
+    --section-display: grid;
+    --section-columns: 1.7in minmax(0, 1fr);
+    --section-content-column: 2;
+    --section-gap: 4mm;
+    --section-top: 1px solid #d1d5db;
+    --section-padding: 3mm 0 0;
+    --section-margin: 0 0 3mm;
+    --heading-caps: all-small-caps;
+    --heading-tracking: .08em;
+    --heading-size: 12pt;
+    --heading-line: 1.2;
+    --heading-margin: 0;
+  }
+
+  header { margin-bottom: 5mm; }
+  h1 { font-size: 36pt; letter-spacing: -.04em; }
+  .headline { color: var(--color-text); }
+}

@@ -28,8 +28,9 @@ import type { TemplateSpec } from './template-registry';
   `,
   styles: `
     :host { display: contents; }
-    section { padding: var(--section-padding, 0); border-top: var(--section-top, 0); border-bottom: var(--section-bottom, 0); margin: var(--section-margin, 0); }
-    h2 { color: var(--heading-color, inherit); font-family: var(--heading-font, inherit); font-size: var(--heading-size, inherit); line-height: var(--heading-line, 1); font-weight: var(--heading-weight, 800); margin: var(--heading-margin, 0 0 1.2mm); text-transform: var(--heading-case, none); font-variant-caps: var(--heading-caps, normal); letter-spacing: var(--heading-tracking, normal); text-align: var(--heading-align, start); border-bottom: var(--heading-rule, 0); padding-bottom: var(--heading-padding, 0); }
+    section { display: var(--section-display, block); grid-template-columns: var(--section-columns, none); column-gap: var(--section-gap, 0); align-items: start; padding: var(--section-padding, 0); border-top: var(--section-top, 0); border-bottom: var(--section-bottom, 0); margin: var(--section-margin, 0); }
+    .entries, .entry, .job { grid-column: var(--section-content-column, auto); }
+    h2 { grid-column: 1; grid-row: 1; color: var(--heading-color, inherit); font-family: var(--heading-font, inherit); font-size: var(--heading-size, inherit); line-height: var(--heading-line, 1); font-weight: var(--heading-weight, 800); margin: var(--heading-margin, 0 0 1.2mm); text-transform: var(--heading-case, none); font-variant-caps: var(--heading-caps, normal); letter-spacing: var(--heading-tracking, normal); text-align: var(--heading-align, start); border-bottom: var(--heading-rule, 0); padding-bottom: var(--heading-padding, 0); }
     .entries { display: contents; }
     .entries.columns { display: block; columns: 2; column-gap: 5mm; }
     .entries.columns .entry { break-inside: avoid; }
@@ -54,6 +55,9 @@ import type { TemplateSpec } from './template-registry';
     :host ::ng-deep .rich-content ul { margin: 0; padding-inline-start: 1.4em; list-style: disc; }
     :host ::ng-deep .rich-content li { text-indent: 0; }
     :host ::ng-deep .rich-content.bullet > p { display: inline; }
+    @media print {
+      .entry, .job { break-inside: avoid; }
+    }
   `,
 })
 export class CvSection {
