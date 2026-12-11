@@ -6,38 +6,33 @@ export function escapeText(text: string): string {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
-export const singleLine = (text: string): string => text.replace(/[\r\n]+/g, ' ');
-
 export function richFragment(html: string): DocumentFragment {
   const template = document.createElement('template');
   template.innerHTML = html;
   return template.content;
 }
 
-export function sanitizeRich(html: string, inline = false): string {
-  if (!html.trim()) return '';
+export function sanitizeRich(html: string): string {
   if (!markup.test(html)) {
-    const text = escapeText(inline ? singleLine(html) : html.replace(/\r\n?|\n/g, '\n')).replaceAll('\n', '<br>');
-    return '<p>' + text + '</p>';
+    const text = html.replace(/\u00a0|&nbsp;/gi, ' ');
+    return text.trim() ? '<p>' + escapeText(text).replace(/\r\n?|\n/g, '<br>') + '</p>' : '';
   }
 
   function serialize(node: Node): string {
     if (node.nodeType === Node.TEXT_NODE) {
       const text = node.textContent ?? '';
-      return escapeText(inline ? singleLine(text) : text);
+      return escapeText(text.replaceAll('\u00a0', ' '));
     }
     if (!(node instanceof Element)) return '';
     const tag = ({ b: 'strong', i: 'em', ol: 'ul', div: 'p' } as Record<string, string>)[node.localName] ?? node.localName;
     if (discarded.has(tag)) return '';
-    if (tag === 'br') return inline ? ' ' : '<br>';
+    if (tag === 'br') return '<br>';
     const content = Array.from(node.childNodes, serialize).join('');
-    if (inline && (tag === 'p' || tag === 'ul' || tag === 'li')) return content + ' ';
     return allowed.has(tag) ? '<' + tag + '>' + content + '</' + tag + '>' : content;
   }
 
   const content = Array.from(richFragment(html).childNodes, serialize).join('');
-  if (!content.trim()) return '';
-  if (inline) return '<p>' + content.trim() + '</p>';
+  if (isRichEmpty(content)) return '';
   return markup.test(content) ? content : '<p>' + content + '</p>';
 }
 
@@ -55,4 +50,19 @@ export function richToPlain(html: string): string {
 
 export const isRichEmpty = (html: string): boolean => !html || !richFragment(html).textContent?.trim();
 
-export const richList = (values: string[]): string[] => values.filter(value => !isRichEmpty(value));
+export function richEntries(html: string): string[] {
+  const fragment = richFragment(html);
+  const items = fragment.querySelectorAll('li');
+  const blocks: NodeListOf<Element> = items.length ? items : fragment.querySelectorAll('p');
+  if (!blocks.length) return fragment.textContent?.trim() ? [html] : [];
+
+  return Array.from(blocks, block => {
+    const entry = block.cloneNode(true) as Element;
+    entry.querySelectorAll('ul, ol').forEach(list => list.remove());
+    entry.querySelectorAll('p').forEach(paragraph => {
+      if (paragraph.previousSibling) paragraph.before(document.createElement('br'));
+      paragraph.replaceWith(...paragraph.childNodes);
+    });
+    return entry.textContent?.trim() ? entry.innerHTML : '';
+  }).filter(Boolean);
+}

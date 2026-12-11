@@ -1,5 +1,5 @@
-import { CvModel, RichListKey } from '../models/cv.model';
-import { escapeText, isRichEmpty, richList } from './rich-text';
+import { CvModel } from '../models/cv.model';
+import { escapeText, isRichEmpty, richEntries } from './rich-text';
 import { nonempty } from './text';
 
 function rich(value: string): string {
@@ -10,10 +10,13 @@ function plainEntries(values: string[]): string[] {
   return nonempty(values).map(escapeText);
 }
 
+function skillEntries(value: string): string[] {
+  return richEntries(value).map(entry => '<p>' + entry + '</p>');
+}
+
 export function cvContent(cv: CvModel) {
   const personal = cv.personal;
   const adicional = rich(cv.adicional.contenido);
-  const list = (field: RichListKey) => richList(cv[field]);
   return {
     nombre: personal.nombre.trim(), cargo: personal.cargo.trim(), foto: personal.foto,
     contacto: nonempty([personal.telefono, personal.email, personal.ubicacion, personal.linkedin]),
@@ -26,8 +29,8 @@ export function cvContent(cv: CvModel) {
     })).filter(job => Object.values(job).some(Boolean)),
     formacion: plainEntries(cv.formacion.map(item => nonempty([item.titulo, item.institucion, item.fechas]).join(' | '))),
     cursos: plainEntries(cv.cursos.map(item => nonempty([item.nombre, item.entidad, item.fecha]).join(' | '))),
-    habilidades: list('habilidadesTecnicas'),
-    aptitudes: list('aptitudes'),
+    habilidades: skillEntries(cv.habilidadesTecnicas),
+    aptitudes: skillEntries(cv.aptitudes),
     idiomas: plainEntries(cv.idiomas),
     adicionalTitulo: cv.adicional.titulo.trim() || 'Información adicional',
     adicional,

@@ -1,4 +1,4 @@
-import { sanitizeRich } from '../utils/rich-text';
+import { richEntries, sanitizeRich } from '../utils/rich-text';
 import { lines } from '../utils/text';
 
 export const plantillas = ['ejecutiva', 'harvard', 'harvard-sin-foto', 'ats'] as const;
@@ -10,28 +10,18 @@ export const plantillaLabels: Record<Plantilla, string> = {
   'harvard-sin-foto': 'Harvard sin foto',
   ats: 'Modo ATS Estricto (1 columna)',
 };
-export const SKILL_SLOTS = 8;
+export const SKILL_TARGET = 8;
 
-export const richFields = {
-  perfil: false,
-  objetivo: false,
-  'experiencias[].resumen': false,
-  'habilidadesTecnicas[]': true,
-  'aptitudes[]': true,
-  'adicional.contenido': false,
-} as const;
-
-export type RichListField = Extract<keyof typeof richFields, `${string}[]`>;
-
-type ListKey<Field> = Field extends `${infer Key}[]` ? Key : never;
-export type RichListKey = ListKey<RichListField>;
+export const richFields = [
+  'perfil', 'objetivo', 'experiencias[].resumen', 'habilidadesTecnicas', 'aptitudes', 'adicional.contenido',
+] as const;
 
 export interface CvModel {
   personal: { nombre: string; cargo: string; email: string; telefono: string; ubicacion: string; linkedin: string; foto: string };
   perfil: string;
   objetivo: string;
-  habilidadesTecnicas: string[];
-  aptitudes: string[];
+  habilidadesTecnicas: string;
+  aptitudes: string;
   experiencias: { empresa: string; cargo: string; fechas: string; ubicacion: string; resumen: string }[];
   formacion: { institucion: string; titulo: string; fechas: string }[];
   cursos: { nombre: string; entidad: string; fecha: string }[];
@@ -50,8 +40,8 @@ export type Referencia = typeof referenciaVacia;
 export function createEmptyCv(): CvModel {
   return {
     personal: { nombre: '', cargo: '', email: '', telefono: '', ubicacion: '', linkedin: '', foto: '' },
-    perfil: '', objetivo: '', habilidadesTecnicas: Array<string>(SKILL_SLOTS).fill(''),
-    aptitudes: Array<string>(SKILL_SLOTS).fill(''), experiencias: [], formacion: [], cursos: [], referencias: [], idiomas: [],
+    perfil: '', objetivo: '', habilidadesTecnicas: '', aptitudes: '',
+    experiencias: [], formacion: [], cursos: [], referencias: [], idiomas: [],
     plantilla: 'ejecutiva', adicional: { titulo: '', contenido: '' },
   };
 }
@@ -86,13 +76,13 @@ export function parseCv(value: unknown): CvModel {
     const data = object(value ?? {});
     return Object.fromEntries(Object.keys(shape).map(key => [key, string(data[key])])) as T;
   }
-  function rich(field: keyof typeof richFields, value: unknown): string {
-    return sanitizeRich(string(value), richFields[field]);
+  function rich(value: unknown): string {
+    return sanitizeRich(string(value));
   }
-  function skillSlots(field: RichListField, value: unknown): string[] {
-    const entries = array(value).map(entry => rich(field, entry));
-    if (entries.length > SKILL_SLOTS) throw new Error(`Se permiten hasta ${SKILL_SLOTS} habilidades y ${SKILL_SLOTS} aptitudes.`);
-    return Array.from({ length: SKILL_SLOTS }, (_, index) => entries[index] ?? '');
+  function skillList(value: unknown): string {
+    if (!Array.isArray(value)) return rich(value);
+    const entries = value.map(entry => richEntries(rich(entry)).join('<br>')).filter(Boolean);
+    return entries.length ? '<ul>' + entries.map(entry => '<li>' + entry + '</li>').join('') + '</ul>' : '';
   }
   const data = object(value);
   if (!data['personal']) throw new Error('Falta la sección personal del currículum.');
@@ -107,17 +97,17 @@ export function parseCv(value: unknown): CvModel {
     ? migrarReferencias(string(adicionalData['referencias']))
     : array(data['referencias']).map(value => row(referenciaVacia, value));
   return {
-    personal, plantilla, perfil: rich('perfil', data['perfil']), objetivo: rich('objetivo', data['objetivo']),
-    habilidadesTecnicas: skillSlots('habilidadesTecnicas[]', data['habilidadesTecnicas']), aptitudes: skillSlots('aptitudes[]', data['aptitudes']),
+    personal, plantilla, perfil: rich(data['perfil']), objetivo: rich(data['objetivo']),
+    habilidadesTecnicas: skillList(data['habilidadesTecnicas']), aptitudes: skillList(data['aptitudes']),
     experiencias: array(data['experiencias']).map(value => {
       const experiencia = row(experienciaVacia, value);
-      return { ...experiencia, resumen: rich('experiencias[].resumen', experiencia.resumen) };
+      return { ...experiencia, resumen: rich(experiencia.resumen) };
     }),
     formacion: array(data['formacion']).map(value => row(formacionVacia, value)),
     cursos: array(data['cursos']).map(value => row(cursoVacio, value)),
     referencias,
     idiomas: array(data['idiomas']).map(string),
-    adicional: { ...adicional, contenido: rich('adicional.contenido', adicional.contenido) },
+    adicional: { ...adicional, contenido: rich(adicional.contenido) },
   };
 }
 /** Con `base`, las claves ausentes del JSON conservan su valor actual (respuestas parciales de la IA). */

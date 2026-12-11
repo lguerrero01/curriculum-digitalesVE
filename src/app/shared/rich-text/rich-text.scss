@@ -16,6 +16,7 @@ app-rich-text {
     box-shadow: 0 0 0 3px #07548720;
   }
   .ql-editor {
+    position: relative;
     min-height: calc(var(--rich-rows, 3) * 1.5em + 18px);
     padding: 9px 11px;
     overflow-wrap: anywhere;
@@ -26,6 +27,13 @@ app-rich-text {
   .ql-editor ol, .ql-editor ul { padding-inline-start: 1.4em; list-style: disc; }
   .ql-editor:focus { outline: none; }
   .ql-editor .ql-ui { display: none; }
+  .ql-editor.ql-blank[data-placeholder]::before {
+    position: absolute;
+    inset-inline: 11px;
+    content: attr(data-placeholder);
+    color: var(--color-muted);
+    pointer-events: none;
+  }
   .rich-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -33,16 +41,6 @@ app-rich-text {
     padding: 4px;
     border-top: 1px solid var(--color-border);
   }
-  .rich-toolbar[hidden], .rich-inline:not(:focus-within) .rich-toolbar { display: none; }
   .rich-toolbar button { min-width: 44px; min-height: 44px; padding: 0; border-color: transparent; }
   .rich-toolbar .ql-active { background: var(--color-primary); color: white; }
-  .rich-inline .ql-editor {
-    min-height: 44px;
-    white-space: pre;
-    overflow-x: auto;
-    overflow-wrap: normal;
-  }
-  @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
-    .rich-inline .rich-toolbar button { min-width: 32px; min-height: 32px; }
-  }
 }

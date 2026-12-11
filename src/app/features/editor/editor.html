@@ -26,14 +26,15 @@
       <app-rich-text label="Objetivo profesional" [formField]="form.objetivo" />
     </div>
   </details>
-  <details>
-    <summary>Habilidades técnicas</summary>
-    <div class="section-content"><app-list-fields field="habilidadesTecnicas" [fields]="form.habilidadesTecnicas" label="Habilidad" /></div>
-  </details>
-  <details>
-    <summary>Aptitudes profesionales</summary>
-    <div class="section-content"><app-list-fields field="aptitudes" [fields]="form.aptitudes" label="Aptitud" /></div>
-  </details>
+  @for (section of skillSections; track section.field) {
+    <details>
+      <summary>{{ section.title }}</summary>
+      <div class="section-content stack">
+        <p class="chip" [class.ok]="section.count() === skillTarget">{{ section.count() }}/{{ skillTarget }} completadas</p>
+        <app-rich-text [label]="section.title" [placeholder]="section.placeholder" [formField]="section.field" />
+      </div>
+    </details>
+  }
   @for (section of rowSections; track section.key) {
     <details>
       <summary>{{ section.title }}</summary>

@@ -1,9 +1,9 @@
-import { Component, inject, linkedSignal, model } from '@angular/core';
+import { Component, computed, inject, linkedSignal, model } from '@angular/core';
 import { FieldTree, form, FormField, FormValueControl, transformedValue } from '@angular/forms/signals';
-import { cursoVacio, CvModel, experienciaVacia, formacionVacia, imageDataUrl, referenciaVacia } from '../../core/models/cv.model';
+import { cursoVacio, CvModel, experienciaVacia, formacionVacia, imageDataUrl, referenciaVacia, SKILL_TARGET } from '../../core/models/cv.model';
 import { CvStore } from '../../core/services/cv-store.service';
+import { richEntries } from '../../core/utils/rich-text';
 import { lines } from '../../core/utils/text';
-import { ListFields } from '../../shared/list-fields/list-fields';
 import { RichText } from '../../shared/rich-text/rich-text';
 import { WordCounter } from '../../shared/word-counter/word-counter';
 
@@ -53,12 +53,17 @@ type EditorSection = Omit<RowSection, 'fields'> & {
 
 @Component({
   selector: 'app-editor',
-  imports: [FormField, LanguageLines, ListFields, RichText, WordCounter],
+  imports: [FormField, LanguageLines, RichText, WordCounter],
   templateUrl: './editor.html',
 })
 export class Editor {
   private readonly store = inject(CvStore);
   protected readonly form = form(this.store.draft);
+  protected readonly skillTarget = SKILL_TARGET;
+  protected readonly skillSections = [
+    { field: this.form.habilidadesTecnicas, title: 'Habilidades técnicas', placeholder: 'Escribe una habilidad por viñeta' },
+    { field: this.form.aptitudes, title: 'Aptitudes profesionales', placeholder: 'Escribe una aptitud por viñeta' },
+  ].map(section => ({ ...section, count: computed(() => richEntries(section.field().value()).length) }));
   protected readonly rowSections: readonly EditorSection[] = rowSections;
   protected readonly photoError = linkedSignal(() => {
     this.store.replacementRevision();

@@ -28,12 +28,12 @@ $env:CI = 'true'
 | `src/app/core/models` | Modelo, valores iniciales y validación de borradores. |
 | `src/app/core/services` | Store con signals y guardado diferido, prompt ATS y exportación. |
 | `src/app/core/utils` | Conteo de palabras y preparación del contenido visible. |
-| `src/app/shared` | Contador de palabras y campos reutilizables para habilidades y aptitudes. |
-| `src/app/features/editor` | Signal Forms para los campos de texto y Reactive Forms tipados con FormArray para listas y registros. |
+| `src/app/shared` | Editor de texto enriquecido y contador de palabras reutilizables. |
+| `src/app/features/editor` | Signal Forms para editar los campos y registros del currículum. |
 | `src/app/features/templates` | Selector, cuatro plantillas y renderizado compartido de secciones. |
 | `src/app/features/ai-modal` | Diálogo para copiar el prompt y aplicar la respuesta JSON. |
 
-`CvModel` contiene los datos personales (incluida la foto como data URL), perfil, objetivo, ocho espacios para habilidades técnicas, ocho para aptitudes, listas de experiencias, formación, cursos, referencias personales e idiomas, apartados adicionales y la plantilla seleccionada. Cada elemento de `referencias` guarda nombre, cargo o relación, empresa, teléfono y correo. Al abrir un borrador o importar un JSON antiguo, el texto de referencias se convierte a la lista de contactos. `createEmptyCv()` genera un borrador vacío. Las plantillas son `ejecutiva`, `harvard`, `harvard-sin-foto` y `ats`.
+`CvModel` contiene los datos personales (incluida la foto como data URL), perfil, objetivo, habilidades técnicas (`habilidadesTecnicas`) y aptitudes profesionales (`aptitudes`) como cadenas HTML, listas de experiencias, formación, cursos, referencias personales e idiomas, apartados adicionales y la plantilla seleccionada. Cada campo de habilidades y aptitudes tiene una meta de ocho entradas. Al recuperar un borrador o importar un JSON antiguo, los arreglos de habilidades y aptitudes se convierten en listas HTML con una viñeta por entrada no vacía. Cada elemento de `referencias` guarda nombre, cargo o relación, empresa, teléfono y correo. Al abrir un borrador o importar un JSON antiguo, el texto de referencias se convierte a la lista de contactos. `createEmptyCv()` genera un borrador vacío. Las plantillas son `ejecutiva`, `harvard`, `harvard-sin-foto` y `ats`.
 
 ## Instalar la app
 
@@ -51,7 +51,7 @@ Para publicar con los iconos de marca, exporta `public/icons/icon.svg` a los tam
 
 ## Formato de texto
 
-El perfil, el objetivo, los resúmenes de experiencia y el contenido adicional admiten negrita, cursiva, subrayado y listas con viñetas. Las ocho habilidades y las ocho aptitudes usan una sola línea y muestran la barra de formato al recibir el foco.
+El perfil, el objetivo, las habilidades técnicas, las aptitudes profesionales, los resúmenes de experiencia y el contenido adicional admiten negrita, cursiva, subrayado y listas con viñetas. Escribe cada habilidad o aptitud en una viñeta o, si no usas una lista, en un párrafo independiente.
 
 El borrador y el JSON guardan HTML limitado y siguen admitiendo datos antiguos en texto plano. La vista previa, el PDF y Word conservan el formato.
 
