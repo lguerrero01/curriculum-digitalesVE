@@ -1,5 +1,8 @@
 <form (submit)="$event.preventDefault()">
-  <details>
+  <label class="section-search">Buscar sección
+    <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" placeholder="Ej.: experiencia, cursos, referencias">
+  </label>
+  <details [hidden]="!shows('Orden de secciones')">
     <summary>Orden de secciones</summary>
     @let orden = form().value().ordenSecciones;
     <ol class="section-content stack section-order" [appReorderList]="orden.length"
@@ -13,7 +16,7 @@
       }
     </ol>
   </details>
-  <details open>
+  <details open [hidden]="!shows('Datos personales')">
     <summary>Datos personales</summary>
     <div class="section-content field-grid">
       <label>Nombre y apellidos<input [formField]="form.personal.nombre" autocomplete="name"></label>
@@ -46,7 +49,7 @@
       @if (photoError()) { <p class="error wide" role="alert">{{ photoError() }}</p> }
     </div>
   </details>
-  <details open>
+  <details open [hidden]="!shows('Perfil y objetivo')">
     <summary>Perfil y objetivo</summary>
     <div class="section-content stack">
       <app-rich-text label="Perfil profesional" [rows]="4" [formField]="form.perfil" />
@@ -55,7 +58,7 @@
     </div>
   </details>
   @for (section of skillSections; track section.field) {
-    <details>
+    <details [hidden]="!shows(section.title)">
       <summary>{{ section.title }}</summary>
       <div class="section-content stack">
         <p class="chip" [class.ok]="section.count() === skillTarget">{{ section.count() }}/{{ skillTarget }} completadas</p>
@@ -64,25 +67,14 @@
     </details>
   }
   @for (section of rowSections; track section.key) {
-    <details>
+    <details [hidden]="!shows(section.title)">
       <summary>{{ section.title }}</summary>
       <div class="section-content stack">
-        @let query = searches()[section.key] ?? '';
-        @let found = matches()[section.key];
-        @if (form[section.key].length > 1) {
-          <label class="item-search">Buscar en {{ section.title.toLowerCase() }}
-            <input type="search" [value]="query" (input)="search(section.key, $any($event.target).value)"
-              placeholder="Escribe una palabra para filtrar">
-          </label>
-          @if (query.trim()) {
-            <p class="search-status" role="status">{{ found.count }} de {{ found.visible.length }} coinciden</p>
-          }
-        }
         <div class="stack" [appReorderList]="form[section.key].length" (reordered)="reorder(section.key, $event)">
         @for (entry of form[section.key]; track entry; let i = $index) {
           @let row = rowFields(entry);
           @let label = section.legend + ' ' + (i + 1);
-          <fieldset class="field-grid" cdkDrag [cdkDragData]="label" [cdkDragDisabled]="!!query.trim()" [hidden]="!found.visible[i]">
+          <fieldset class="field-grid" cdkDrag [cdkDragData]="label">
             <div *cdkDragPreview class="row-drag-title">{{ label }}</div>
             <div *cdkDragPlaceholder class="row-drag-title">{{ label }}</div>
             <legend>{{ label }}</legend>
@@ -104,7 +96,7 @@
       </div>
     </details>
   }
-  <details>
+  <details [hidden]="!shows('Idiomas e información adicional')">
     <summary>Idiomas e información adicional</summary>
     <div class="section-content stack">
       <label>Idiomas, uno por línea<app-language-lines [formField]="form.idiomas" /></label>
@@ -114,6 +106,9 @@
       </div>
     </div>
   </details>
+  @if (query().trim() && !anyShown()) {
+    <p class="search-status" role="status">Ninguna sección coincide con «{{ query().trim() }}».</p>
+  }
 </form>
 @defer (when photoSource()) {
   @if (photoSource(); as source) {

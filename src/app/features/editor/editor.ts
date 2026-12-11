@@ -3,7 +3,7 @@ import { CdkDrag, CdkDragPlaceholder, CdkDragPreview } from '@angular/cdk/drag-d
 import { FieldTree, form, FormField, FormValueControl, transformedValue } from '@angular/forms/signals';
 import { cursoVacio, CvModel, experienciaVacia, formacionVacia, FotoForma, referenciaVacia, seccionLabels, SKILL_TARGET } from '../../core/models/cv.model';
 import { CvStore } from '../../core/services/cv-store.service';
-import { richEntries, richToPlain } from '../../core/utils/rich-text';
+import { richEntries } from '../../core/utils/rich-text';
 import { lines } from '../../core/utils/text';
 import { RichText } from '../../shared/rich-text/rich-text';
 import { ReorderControls, ReorderList, reorderedItems } from '../../shared/reorder/reorder';
@@ -73,20 +73,19 @@ export class Editor {
     { field: this.form.aptitudes, title: seccionLabels.aptitudes, placeholder: 'Escribe una aptitud por viñeta' },
   ].map(section => ({ ...section, count: computed(() => richEntries(section.field().value()).length) }));
   protected readonly rowSections: readonly EditorSection[] = rowSections;
-  protected readonly searches = signal<Partial<Record<RowKey, string>>>({});
-  /** Por sección, qué ítems coinciden con la búsqueda (todos si está vacía). */
-  protected readonly matches = computed(() => {
-    const cv = this.store.draft();
-    const searches = this.searches();
-    return Object.fromEntries(rowSections.map(({ key }) => {
-      const query = searchable(searches[key]?.trim() ?? '');
-      const visible = cv[key].map(item => !query || searchable(Object.values(item).map(richToPlain).join(' ')).includes(query));
-      return [key, { visible, count: visible.filter(Boolean).length }];
-    })) as Record<RowKey, { visible: boolean[]; count: number }>;
-  });
+  protected readonly query = signal('');
+  private readonly normalizedQuery = computed(() => searchable(this.query().trim()));
 
-  protected search(key: RowKey, query: string): void {
-    this.searches.update(searches => ({ ...searches, [key]: query }));
+  private readonly sectionTitles = [
+    'Orden de secciones', 'Datos personales', 'Perfil y objetivo',
+    ...this.skillSections.map(section => section.title), ...rowSections.map(section => section.title),
+    'Idiomas e información adicional',
+  ];
+  protected readonly anyShown = computed(() => this.sectionTitles.some(title => this.shows(title)));
+
+  /** Si la sección se muestra con la búsqueda actual (todas si está vacía). */
+  protected shows(title: string): boolean {
+    return searchable(title).includes(this.normalizedQuery());
   }
   protected readonly photoError = linkedSignal(() => {
     this.store.replacementRevision();
