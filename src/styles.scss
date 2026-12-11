@@ -1,3 +1,8 @@
+@use '@angular/cdk' as cdk;
+
+// Oculta visualmente los avisos para lectores de pantalla (LiveAnnouncer del CDK).
+@include cdk.a11y-visually-hidden();
+
 :root {
   --color-primary: #075487;
   --color-primary-hover: #064b78;
@@ -68,7 +73,7 @@ dialog .stack { margin-top: 16px; }
 @page { size: letter; margin: 0.5in; }
 @media print {
   body { background: white; }
-  .no-print, dialog { display: none !important; }
+  .no-print, dialog, .cdk-live-announcer-element { display: none !important; }
   .page { --page-height: 10in; --page-margin: 0in; width: auto; padding: 0; }
   .page + .page { break-before: page; }
   .page :is(h1, h2, h3) { break-after: avoid; break-inside: avoid; }
