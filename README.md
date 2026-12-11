@@ -41,6 +41,12 @@ $env:CI = 'true'
 2. Copia el texto del diálogo y pégalo en la herramienta de IA de tu elección. El prompt pide un objeto JSON con la estructura del currículum y deja el campo de la foto vacío.
 3. Pega el JSON recibido en **Respuesta JSON** y pulsa **Aplicar respuesta**. El editor conserva la fotografía y la plantilla elegida. Si hay un error en el JSON, el diálogo muestra el problema y conserva el borrador.
 
+## Formato de texto
+
+El perfil, el objetivo, los resúmenes de experiencia y el contenido adicional admiten negrita, cursiva, subrayado y listas con viñetas. Las ocho habilidades y las ocho aptitudes usan una sola línea y muestran la barra de formato al recibir el foco.
+
+El borrador y el JSON guardan HTML limitado y siguen admitiendo datos antiguos en texto plano. La vista previa, el PDF y Word conservan el formato.
+
 ## Exportar y recuperar un borrador
 
 - **Guardar PDF** abre el diálogo de impresión. Selecciona **Guardar como PDF**, papel carta, escala al 100 % y desactiva encabezados y pies del navegador si aparecen. El documento conserva el texto seleccionable.

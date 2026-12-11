@@ -4,6 +4,7 @@ import { cursoVacio, CvModel, experienciaVacia, formacionVacia, imageDataUrl } f
 import { CvStore } from '../../core/services/cv-store.service';
 import { lines } from '../../core/utils/cv-content';
 import { ListFields } from '../../shared/list-fields/list-fields';
+import { RichText } from '../../shared/rich-text/rich-text';
 import { WordCounter } from '../../shared/word-counter/word-counter';
 
 @Component({
@@ -43,7 +44,7 @@ type RowField = RowSection['fields'][number]['name'] | 'resumen';
 
 @Component({
   selector: 'app-editor',
-  imports: [FormField, LanguageLines, ListFields, WordCounter],
+  imports: [FormField, LanguageLines, ListFields, RichText, WordCounter],
   templateUrl: './editor.html',
 })
 export class Editor {

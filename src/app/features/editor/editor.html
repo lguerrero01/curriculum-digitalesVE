@@ -21,9 +21,9 @@
   <details open>
     <summary>Perfil y objetivo</summary>
     <div class="section-content stack">
-      <label>Perfil profesional<textarea [formField]="form.perfil" rows="4"></textarea></label>
+      <app-rich-text label="Perfil profesional" [rows]="4" [formField]="form.perfil" />
       <app-word-counter [text]="form().value().perfil" [min]="60" [max]="90" />
-      <label>Objetivo profesional<textarea [formField]="form.objetivo" rows="3"></textarea></label>
+      <app-rich-text label="Objetivo profesional" [formField]="form.objetivo" />
     </div>
   </details>
   <details>
@@ -48,7 +48,7 @@
               }
             }
             @if (row.resumen; as resumen) {
-              <label class="wide">Resumen de la experiencia<textarea rows="4" [formField]="resumen"></textarea></label>
+              <app-rich-text class="wide" [label]="'Resumen de la experiencia ' + (i + 1)" [rows]="4" [formField]="resumen" />
               <div class="wide"><app-word-counter [text]="resumen().value()" [min]="40" [max]="60" /></div>
             }
             <button type="button" (click)="remove(section.key, i)">Quitar {{ section.legend.toLowerCase() }} {{ i + 1 }}</button>
@@ -64,7 +64,7 @@
       <label>Idiomas, uno por línea<app-language-lines [formField]="form.idiomas" /></label>
       <div class="stack">
         <label>Subtítulo personalizado<input [formField]="form.adicional.titulo"></label>
-        <label>Contenido del apartado personalizado<textarea rows="3" [formField]="form.adicional.contenido"></textarea></label>
+        <app-rich-text label="Contenido del apartado personalizado" [formField]="form.adicional.contenido" />
         <label>Referencias, una por línea<textarea rows="3" [formField]="form.adicional.referencias"></textarea></label>
       </div>
     </div>

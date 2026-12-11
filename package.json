@@ -20,6 +20,7 @@
     "@angular/service-worker": "^22.3.0",
     "docx": "^9.16.2",
     "file-saver": "^2.0.5",
+    "quill": "^2.0.3",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

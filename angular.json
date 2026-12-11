@@ -23,14 +23,18 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "allowedCommonJsDependencies": ["file-saver"],
+            "allowedCommonJsDependencies": [
+              "quill-delta"
+            ],
             "assets": [
               {
                 "glob": "**/*",
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss"]
+            "styles": [
+              "src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {
@@ -47,7 +51,9 @@
                 }
               ],
               "outputHashing": "all",
-              "optimization": { "fonts": false },
+              "optimization": {
+                "fonts": false
+              },
               "serviceWorker": "ngsw-config.json"
             },
             "development": {

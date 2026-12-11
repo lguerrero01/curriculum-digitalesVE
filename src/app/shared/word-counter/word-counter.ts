@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { richToPlain } from '../../core/utils/rich-text';
 import { countWords, wordCountState } from '../../core/utils/word-count';
 
 @Component({
@@ -9,6 +10,6 @@ export class WordCounter {
   readonly text = input.required<string>();
   readonly min = input.required<number>();
   readonly max = input.required<number>();
-  protected readonly count = computed(() => countWords(this.text()));
+  protected readonly count = computed(() => countWords(richToPlain(this.text())));
   protected readonly state = computed(() => wordCountState(this.count(), this.min(), this.max()));
 }

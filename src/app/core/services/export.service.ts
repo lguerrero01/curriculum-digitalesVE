@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { CvModel } from '../models/cv.model';
 import { atsSections, cvContent, lines, nonempty } from '../utils/cv-content';
+import { richToPlain } from '../utils/rich-text';
+import { richToWord } from '../utils/rich-text-docx';
 
 @Injectable({ providedIn: 'root' })
 export class ExportService {
@@ -10,9 +12,10 @@ export class ExportService {
   }
 
   async word(model: CvModel): Promise<void> {
-    const [{ Document, HeadingLevel, Packer, Paragraph }, { default: saveAs }] = await Promise.all([
+    const [docx, { default: saveAs }] = await Promise.all([
       import('docx'), import('file-saver'),
     ]);
+    const { Document, HeadingLevel, Packer, Paragraph } = docx;
     const cv = cvContent(model);
     const children: InstanceType<typeof Paragraph>[] = [];
     const add = (text: string, heading?: typeof HeadingLevel[keyof typeof HeadingLevel]) => {
@@ -22,13 +25,14 @@ export class ExportService {
     add(cv.cargo);
     add(cv.contacto.join(' | '));
     for (const section of atsSections(cv)) {
-      if (!(section.visible || section.entries?.length || section.jobs?.length)) continue;
+      if (!(section.visible || section.entries?.length || section.richEntries?.length || section.jobs?.length)) continue;
       add(section.heading, HeadingLevel.HEADING_2);
       section.entries?.flatMap(lines).forEach(line => add(line));
+      for (const entry of section.richEntries ?? []) children.push(...richToWord(entry, docx, section.bullets));
       for (const job of section.jobs ?? []) {
         add(nonempty([job.empresa, job.cargo]).join(' | '), HeadingLevel.HEADING_3);
         add(job.fechas);
-        lines(job.resumen).forEach(line => add(line));
+        children.push(...richToWord(job.resumen, docx));
       }
     }
     const document = new Document({
@@ -39,6 +43,6 @@ export class ExportService {
   }
 
   private fileName(name: string): string {
-    return name.normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9_-]+/gi, '_').replace(/^_+|_+$/g, '') || 'Curriculum';
+    return richToPlain(name).normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9_-]+/gi, '_').replace(/^_+|_+$/g, '') || 'Curriculum';
   }
 }

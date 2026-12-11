@@ -1,3 +1,5 @@
+import { sanitizeRich } from '../utils/rich-text';
+
 export const plantillas = ['ejecutiva', 'harvard', 'harvard-sin-foto', 'ats'] as const;
 export type Plantilla = typeof plantillas[number];
 
@@ -58,7 +60,7 @@ export function parseCv(value: unknown): CvModel {
     return Object.fromEntries(Object.keys(shape).map(key => [key, string(data[key])])) as T;
   }
   function skillSlots(value: unknown): string[] {
-    const entries = array(value).map(string);
+    const entries = array(value).map(entry => sanitizeRich(string(entry), true));
     if (entries.length > SKILL_SLOTS) throw new Error(`Se permiten hasta ${SKILL_SLOTS} habilidades y ${SKILL_SLOTS} aptitudes.`);
     return Array.from({ length: SKILL_SLOTS }, (_, index) => entries[index] ?? '');
   }
@@ -69,14 +71,18 @@ export function parseCv(value: unknown): CvModel {
   if (personal.foto && !imageDataUrl.test(personal.foto)) throw new Error('La fotografía debe ser una imagen válida en formato data URL.');
   const plantilla = (data['plantilla'] ?? defaults.plantilla) as Plantilla;
   if (!plantillas.includes(plantilla)) throw new Error('La plantilla indicada no existe.');
+  const adicional = row(defaults.adicional, data['adicional']);
   return {
-    personal, plantilla, perfil: string(data['perfil']), objetivo: string(data['objetivo']),
+    personal, plantilla, perfil: sanitizeRich(string(data['perfil'])), objetivo: sanitizeRich(string(data['objetivo'])),
     habilidadesTecnicas: skillSlots(data['habilidadesTecnicas']), aptitudes: skillSlots(data['aptitudes']),
-    experiencias: array(data['experiencias']).map(value => row(experienciaVacia, value)),
+    experiencias: array(data['experiencias']).map(value => {
+      const experiencia = row(experienciaVacia, value);
+      return { ...experiencia, resumen: sanitizeRich(experiencia.resumen) };
+    }),
     formacion: array(data['formacion']).map(value => row(formacionVacia, value)),
     cursos: array(data['cursos']).map(value => row(cursoVacio, value)),
     idiomas: array(data['idiomas']).map(string),
-    adicional: row(defaults.adicional, data['adicional']),
+    adicional: { ...adicional, contenido: sanitizeRich(adicional.contenido) },
   };
 }
 /** Con `base`, las claves ausentes del JSON conservan su valor actual (respuestas parciales de la IA). */

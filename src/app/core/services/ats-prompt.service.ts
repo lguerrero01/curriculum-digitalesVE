@@ -10,6 +10,7 @@ export class AtsPromptService {
     return [
       ATS_PROMPT,
       `Devuelve únicamente un objeto JSON válido con las mismas claves, tipos y estructura que los datos de entrada. No uses Markdown. Conserva los hechos y datos de contacto sin inventar información. Deja vacío lo que no puedas inferir de los datos. Incluye exactamente ${SKILL_SLOTS} cadenas en habilidadesTecnicas y aptitudes, usando cadenas vacías si faltan datos. Deja personal.foto como cadena vacía.`,
+      'Los campos perfil, objetivo, experiencias[].resumen, habilidadesTecnicas[], aptitudes[] y adicional.contenido pueden contener texto o HTML. Si devuelves HTML en esos campos, usa únicamente las etiquetas <p>, <br>, <strong>, <em>, <u>, <ul> y <li>, sin atributos. Cada habilidad y aptitud debe ocupar una sola línea y no debe contener listas.',
       'DATOS DEL CURRÍCULUM',
       JSON.stringify(data, null, 2),
     ].join('\n\n');
