@@ -1,0 +1,36 @@
+@let cv = content();
+@let secondPage = !withPhoto() || laterJobs().length || cv.objetivo.length || cv.adicionalVisible || cv.referencias.length;
+<div class="cv document">
+  <article class="page">
+    @if (cv.nombre || cv.cargo || cv.contacto.length || (withPhoto() && cv.foto)) {
+      <header [class.with-photo]="withPhoto() && cv.foto">
+        @if (withPhoto() && cv.foto) { <img class="photo" [src]="cv.foto" alt="Fotografía profesional"> }
+        <div>
+          @if (cv.nombre) { <h1>{{ cv.nombre }}</h1> }
+          @if (cv.cargo) { <div class="headline">{{ cv.cargo }}</div> }
+          <div class="contact">
+            @for (contact of cv.contacto; track $index) { <span>{{ contact }}</span> }
+          </div>
+        </div>
+      </header>
+    }
+    <app-cv-section class="summary" [entries]="cv.perfil" />
+    <app-cv-section heading="Formación académica" [entries]="cv.formacion" bullets />
+    <app-cv-section heading="Cursos y certificaciones" [entries]="cv.cursos" bullets />
+    <app-cv-section heading="Habilidades" [entries]="cv.habilidades" bullets />
+    <app-cv-section heading="Aptitudes" [entries]="cv.aptitudes" bullets />
+    <app-cv-section heading="Idiomas" [entries]="cv.idiomas" bullets />
+    <app-cv-section heading="Experiencia laboral" [jobs]="firstPageJobs()" />
+  </article>
+  @if (secondPage) {
+    <article class="page page-continuation">
+      <div>
+        <app-cv-section [jobs]="laterJobs()" />
+        <app-cv-section class="objective" heading="Objetivo profesional" [entries]="cv.objetivo" />
+        <app-cv-section [heading]="cv.adicionalTitulo" [entries]="cv.adicional" [visible]="cv.adicionalVisible" />
+        <app-cv-section heading="Referencias" [entries]="cv.referencias" [bullets]="!withPhoto()" />
+      </div>
+      @if (cv.nombre) { <div class="signature">{{ cv.nombre }}</div> }
+    </article>
+  }
+</div>

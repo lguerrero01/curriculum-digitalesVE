@@ -1,0 +1,72 @@
+<form (submit)="$event.preventDefault()">
+  <details open>
+    <summary>Datos personales</summary>
+    <div class="section-content field-grid">
+      <label>Nombre y apellidos<input [formField]="form.personal.nombre" autocomplete="name"></label>
+      <label>Profesión o cargo<input [formField]="form.personal.cargo" autocomplete="organization-title"></label>
+      <label>Correo electrónico<input type="email" [formField]="form.personal.email" autocomplete="email"></label>
+      <label>Teléfono<input type="tel" [formField]="form.personal.telefono" autocomplete="tel"></label>
+      <label>Ciudad, estado y país<input [formField]="form.personal.ubicacion"></label>
+      <label>LinkedIn<input type="url" [formField]="form.personal.linkedin"></label>
+      <label class="wide">Fotografía profesional<input #photo type="file" accept="image/png,image/jpeg,image/webp" (change)="loadPhoto(photo)"></label>
+      @if (form().value().personal.foto) {
+        <div class="photo-control wide">
+          <img [src]="form().value().personal.foto" alt="Fotografía actual">
+          <button type="button" (click)="removePhoto()">Quitar fotografía</button>
+        </div>
+      }
+      @if (photoError()) { <p class="error wide" role="alert">{{ photoError() }}</p> }
+    </div>
+  </details>
+  <details open>
+    <summary>Perfil y objetivo</summary>
+    <div class="section-content stack">
+      <label>Perfil profesional<textarea [formField]="form.perfil" rows="4"></textarea></label>
+      <app-word-counter [text]="form().value().perfil" [min]="60" [max]="90" />
+      <label>Objetivo profesional<textarea [formField]="form.objetivo" rows="3"></textarea></label>
+    </div>
+  </details>
+  <details>
+    <summary>Habilidades técnicas</summary>
+    <div class="section-content"><app-list-fields [fields]="form.habilidadesTecnicas" label="Habilidad" /></div>
+  </details>
+  <details>
+    <summary>Aptitudes profesionales</summary>
+    <div class="section-content"><app-list-fields [fields]="form.aptitudes" label="Aptitud" /></div>
+  </details>
+  @for (section of rowSections; track section.key) {
+    <details>
+      <summary>{{ section.title }}</summary>
+      <div class="section-content stack">
+        @for (entry of form[section.key]; track entry; let i = $index) {
+          @let row = rowFields(entry);
+          <fieldset class="field-grid">
+            <legend>{{ section.legend }} {{ i + 1 }}</legend>
+            @for (field of section.fields; track field.name) {
+              @if (row[field.name]; as control) {
+                <label>{{ field.label }}<input [formField]="control"></label>
+              }
+            }
+            @if (row.resumen; as resumen) {
+              <label class="wide">Resumen de la experiencia<textarea rows="4" [formField]="resumen"></textarea></label>
+              <div class="wide"><app-word-counter [text]="resumen().value()" [min]="40" [max]="60" /></div>
+            }
+            <button type="button" (click)="remove(section.key, i)">Quitar {{ section.legend.toLowerCase() }} {{ i + 1 }}</button>
+          </fieldset>
+        }
+        <button type="button" (click)="add(section.key)">Añadir {{ section.legend.toLowerCase() }}</button>
+      </div>
+    </details>
+  }
+  <details>
+    <summary>Idiomas e información adicional</summary>
+    <div class="section-content stack">
+      <label>Idiomas, uno por línea<app-language-lines [formField]="form.idiomas" /></label>
+      <div class="stack">
+        <label>Subtítulo personalizado<input [formField]="form.adicional.titulo"></label>
+        <label>Contenido del apartado personalizado<textarea rows="3" [formField]="form.adicional.contenido"></textarea></label>
+        <label>Referencias, una por línea<textarea rows="3" [formField]="form.adicional.referencias"></textarea></label>
+      </div>
+    </div>
+  </details>
+</form>

@@ -1,0 +1,48 @@
+# Curriculum Digitales VE
+
+Aplicación Angular 22 para editar currículums en español. Incluye borrador local, vista previa en tamaño carta y soporte PWA básico. Las ediciones se reflejan en la vista previa y se guardan en este navegador.
+
+## Requisitos y comandos
+
+Usa Node 22.22 o posterior de la rama 22, o Node 24. En una copia nueva, instala las dependencias del archivo de bloqueo con `npm ci`. Si ya están instaladas, puedes iniciar o compilar directamente.
+
+```sh
+npm ci
+npx ng serve
+npx ng build
+```
+
+Abre `http://localhost:4200` durante el desarrollo. Para probar la PWA, sirve `dist/curriculum-digitalesVE/browser` por HTTPS o localhost. Tras una primera carga y la activación del service worker, podrás abrir la aplicación y trabajar con el borrador sin conexión.
+
+En el entorno Windows de este proyecto, la compilación usa el binario de Node 24 indicado. La variable de entorno evita la pregunta interactiva sobre autocompletado.
+
+```powershell
+$env:CI = 'true'
+& "C:/Users/luis-/AppData/Local/Temp/claude/s/359387740610/scratchpad/node24/node_modules/node/bin/node.exe" node_modules/@angular/cli/bin/ng.js build
+```
+
+## Arquitectura
+
+| Carpeta | Responsabilidad |
+| --- | --- |
+| `src/app/core/models` | Modelo, valores iniciales y validación de borradores. |
+| `src/app/core/services` | Store con signals y guardado diferido, prompt ATS y exportación. |
+| `src/app/core/utils` | Conteo de palabras y preparación del contenido visible. |
+| `src/app/shared` | Contador de palabras y campos reutilizables para habilidades y aptitudes. |
+| `src/app/features/editor` | Signal Forms para los campos de texto y Reactive Forms tipados con FormArray para listas y registros. |
+| `src/app/features/templates` | Selector, cuatro plantillas y renderizado compartido de secciones. |
+| `src/app/features/ai-modal` | Diálogo para copiar el prompt y aplicar la respuesta JSON. |
+
+`CvModel` contiene los datos personales (incluida la foto como data URL), perfil, objetivo, ocho espacios para habilidades técnicas, ocho para aptitudes, listas de experiencias, formación, cursos e idiomas, apartados adicionales y la plantilla seleccionada. `createEmptyCv()` genera un borrador vacío. Las plantillas son `ejecutiva`, `harvard`, `harvard-sin-foto` y `ats`.
+
+## Optimizar con IA
+
+1. Completa los datos y pulsa **Copiar prompt para IA**.
+2. Copia el texto del diálogo y pégalo en la herramienta de IA de tu elección. El prompt pide un objeto JSON con la estructura del currículum y deja el campo de la foto vacío.
+3. Pega el JSON recibido en **Respuesta JSON** y pulsa **Aplicar respuesta**. El editor conserva la fotografía y la plantilla elegida. Si hay un error en el JSON, el diálogo muestra el problema y conserva el borrador.
+
+## Exportar y recuperar un borrador
+
+- **Guardar PDF** abre el diálogo de impresión. Selecciona **Guardar como PDF**, papel carta, escala al 100 % y desactiva encabezados y pies del navegador si aparecen. El documento conserva el texto seleccionable.
+- **Descargar Word** guarda un archivo `.docx` editable de una columna en formato ATS.
+- **Descargar JSON** guarda una copia editable de tus datos. Reábrela con **Importar JSON**.

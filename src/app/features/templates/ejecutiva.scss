@@ -1,0 +1,40 @@
+.cv { display: grid; grid-template-columns: 34% 66%; color: #252525; font: 14px Arial, sans-serif; }
+aside {
+  background: var(--color-primary);
+  color: white;
+  padding: .38in .22in .35in .25in;
+  --section-top: 1px solid #ffffffbd;
+  --section-margin: .18in 0 0;
+  --section-padding: .12in 0 0;
+  --heading-size: 15pt;
+  --heading-case: uppercase;
+  --heading-line: 1.05;
+  --heading-margin: 0 0 6px;
+  --entry-size: 9.2pt;
+  --entry-line: 1.25;
+  --entry-margin: 0;
+}
+.photo-wrap { height: 2.15in; display: flex; justify-content: center; margin-bottom: .28in; }
+img { width: 1.65in; height: 2.05in; border: 3px solid white; object-fit: cover; background: #dce4e9; }
+.contact { font-size: 10pt; font-weight: bold; line-height: 1.35; margin: 0 0 .14in; }
+.main {
+  padding: .32in .28in .3in .13in;
+  --section-margin: 0 0 .18in;
+  --heading-color: var(--color-primary);
+  --heading-size: 15pt;
+  --heading-case: uppercase;
+  --heading-rule: 1px solid #333;
+  --heading-padding: 3px;
+  --heading-margin: 0 0 8px;
+  --entry-size: 9.3pt;
+  --entry-line: 1.3;
+  --job-size: 9.1pt;
+  --job-line: 1.23;
+  --job-margin: 0 0 .15in;
+  --company-size: 10pt;
+  --company-prefix: '» ';
+}
+h1 { text-align: right; color: var(--color-primary); font: bold 22pt/1.02 Georgia, serif; text-transform: uppercase; margin: 0 0 .16in; }
+.headline { text-align: right; font-weight: bold; margin: 0 0 .16in; }
+.profile { --section-margin: 0 0 .16in; --entry-line: 1.27; --entry-align: justify; }
+@media print { .cv { grid-template-columns: minmax(0, 2.89in) minmax(0, 5.61in); } }
