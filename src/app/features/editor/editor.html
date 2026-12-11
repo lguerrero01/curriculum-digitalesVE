@@ -1,4 +1,18 @@
 <form (submit)="$event.preventDefault()">
+  <details>
+    <summary>Orden de secciones</summary>
+    @let orden = form().value().ordenSecciones;
+    <ol class="section-content stack section-order" [appReorderList]="orden.length"
+      (reordered)="reorder('ordenSecciones', $event)">
+      @for (id of orden; track id; let i = $index) {
+        @let label = seccionLabels[id];
+        <li cdkDrag [cdkDragData]="label" class="section-order-item">
+          <span>{{ label }}</span>
+          <app-reorder-controls [index]="i" [label]="label" />
+        </li>
+      }
+    </ol>
+  </details>
   <details open>
     <summary>Datos personales</summary>
     <div class="section-content field-grid">
@@ -31,20 +45,6 @@
       }
       @if (photoError()) { <p class="error wide" role="alert">{{ photoError() }}</p> }
     </div>
-  </details>
-  <details>
-    <summary>Orden de secciones</summary>
-    @let orden = form().value().ordenSecciones;
-    <ol class="section-content stack section-order" [appReorderList]="orden.length"
-      (reordered)="reorder('ordenSecciones', $event)">
-      @for (id of orden; track id; let i = $index) {
-        @let label = seccionLabels[id];
-        <li cdkDrag [cdkDragData]="label" class="section-order-item">
-          <span>{{ label }}</span>
-          <app-reorder-controls [index]="i" [label]="label" />
-        </li>
-      }
-    </ol>
   </details>
   <details open>
     <summary>Perfil y objetivo</summary>
