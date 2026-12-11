@@ -35,7 +35,10 @@ export class ExportService {
       }
     }
     const document = new Document({
-      styles: { default: { document: { run: { font: 'Arial', size: 22 } } } },
+      styles: { default: {
+        document: { run: { font: 'Arial', size: 22 } },
+        heading2: { run: { color: (model.colorPrincipal || '#075487').slice(1) } },
+      } },
       sections: [{ children, properties: { page: { size: { width: 12240, height: 15840 } } } }],
     });
     saveAs(await Packer.toBlob(document), this.fileName(cv.nombre) + '.docx');

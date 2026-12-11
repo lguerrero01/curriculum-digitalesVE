@@ -1,7 +1,11 @@
 import { richEntries, sanitizeRich } from '../utils/rich-text';
 import { lines } from '../utils/text';
 
-export const plantillas = ['ejecutiva', 'harvard', 'harvard-sin-foto', 'ats'] as const;
+import { normalizeAccent } from '../utils/color';
+
+export const plantillasClasicas = ['ejecutiva', 'harvard', 'harvard-sin-foto', 'ats'] as const;
+export const plantillasModernas = ['moderna', 'lateral', 'timeline', 'elegante', 'compacta'] as const;
+export const plantillas = [...plantillasClasicas, ...plantillasModernas] as const;
 export type Plantilla = typeof plantillas[number];
 
 export const plantillaLabels: Record<Plantilla, string> = {
@@ -9,6 +13,11 @@ export const plantillaLabels: Record<Plantilla, string> = {
   harvard: 'Harvard con foto',
   'harvard-sin-foto': 'Harvard sin foto',
   ats: 'Modo ATS Estricto (1 columna)',
+  moderna: 'Moderna Minimal',
+  lateral: 'Lateral Clara',
+  timeline: 'Trayectoria',
+  elegante: 'Elegante Serif',
+  compacta: 'Compacta Tech',
 };
 export const SKILL_TARGET = 8;
 
@@ -28,6 +37,7 @@ export interface CvModel {
   referencias: Referencia[];
   idiomas: string[];
   plantilla: Plantilla;
+  colorPrincipal: string;
   adicional: { titulo: string; contenido: string };
 }
 
@@ -42,7 +52,7 @@ export function createEmptyCv(): CvModel {
     personal: { nombre: '', cargo: '', email: '', telefono: '', ubicacion: '', linkedin: '', foto: '' },
     perfil: '', objetivo: '', habilidadesTecnicas: '', aptitudes: '',
     experiencias: [], formacion: [], cursos: [], referencias: [], idiomas: [],
-    plantilla: 'ejecutiva', adicional: { titulo: '', contenido: '' },
+    plantilla: 'ejecutiva', colorPrincipal: '', adicional: { titulo: '', contenido: '' },
   };
 }
 
@@ -97,7 +107,8 @@ export function parseCv(value: unknown): CvModel {
     ? migrarReferencias(string(adicionalData['referencias']))
     : array(data['referencias']).map(value => row(referenciaVacia, value));
   return {
-    personal, plantilla, perfil: rich(data['perfil']), objetivo: rich(data['objetivo']),
+    personal, plantilla, colorPrincipal: normalizeAccent(data['colorPrincipal']),
+    perfil: rich(data['perfil']), objetivo: rich(data['objetivo']),
     habilidadesTecnicas: skillList(data['habilidadesTecnicas']), aptitudes: skillList(data['aptitudes']),
     experiencias: array(data['experiencias']).map(value => {
       const experiencia = row(experienciaVacia, value);

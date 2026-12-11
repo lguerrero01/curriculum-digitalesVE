@@ -1,0 +1,19 @@
+.cv {
+  font: 400 10.5pt/1.45 Inter, sans-serif;
+  color: var(--color-text);
+  --heading-color: var(--accent);
+  --heading-size: 11pt;
+  --heading-weight: 700;
+  --heading-margin: 0 0 2.5mm;
+  --section-margin: 0 0 5mm;
+}
+header { margin-bottom: 6mm; break-inside: avoid; }
+h1 { margin: 0; font-size: 28pt; line-height: 1.08; font-weight: 700; }
+.headline { margin: 1.5mm 0 0; color: var(--accent); font-weight: 700; }
+.contact { margin-top: 2mm; color: var(--color-muted); font-size: 9pt; }
+.contact a { color: var(--accent); }
+.contact > * + *::before { content: ' · '; white-space: pre; color: var(--color-muted); }
+.photo { display: block; object-fit: cover; border-radius: 50%; width: 1in; height: 1in; }
+@media print {
+  .page { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+}

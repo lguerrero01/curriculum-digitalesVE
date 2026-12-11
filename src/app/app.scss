@@ -10,6 +10,12 @@
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
 .preview-tools { display: flex; align-items: end; flex-wrap: wrap; gap: var(--space-md); padding: var(--space-md); border: 1px solid var(--color-border); border-radius: 12px; background: var(--surface); margin-bottom: var(--space-md); }
 .preview-tools label { flex: 1 1 190px; }
+.accent-picker { flex: 1 1 100%; }
+.accent-picker input[type='color'] { width: 44px; padding: 5px; cursor: pointer; }
+.accent-sample { width: 44px; padding: 0; border-color: var(--color-border); }
+.accent-sample::before { content: ''; width: 20px; height: 20px; background: var(--sample); border-radius: 50%; }
+.accent-picker [aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--color-primary); }
+.accent-picker small { display: block; color: var(--color-error); }
 .preview-frame { display: flex; justify-content: center; background: #dfe6ed; border: 1px solid var(--color-border); }
 .preview-document { width: 8.5in; flex-shrink: 0; }
 .tabs { display: flex; gap: var(--space-sm); margin-bottom: var(--space-md); }

@@ -1,0 +1,13 @@
+.cv {
+  --accent: var(--cv-accent, #2563EB);
+  padding: .7in .73in;
+  --section-margin: 0 0 6mm;
+  --heading-caps: all-small-caps;
+  --heading-tracking: .085em;
+  --heading-size: 13pt;
+  --heading-rule: 1px solid color-mix(in srgb, var(--accent) 25%, white);
+  --heading-padding: 1.2mm;
+}
+header { margin-bottom: 8mm; }
+h1 { font-size: 35pt; letter-spacing: -.035em; }
+.headline { font-size: 13pt; }

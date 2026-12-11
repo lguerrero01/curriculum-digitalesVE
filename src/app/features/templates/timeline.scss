@@ -1,0 +1,24 @@
+.cv {
+  --accent: var(--cv-accent, #F59E0B);
+  --heading-color: var(--color-text);
+  --heading-rule: 2px solid color-mix(in srgb, var(--accent) 65%, white);
+  --heading-padding: 1.5mm;
+  --heading-tracking: .055em;
+  --heading-case: uppercase;
+}
+header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5mm 5mm;
+  padding: .42in .55in;
+  margin: 0;
+  color: white;
+  background: #1E293B;
+  border-bottom: 3px solid var(--accent);
+}
+.photo { grid-row: span 2; border: 2px solid var(--accent); }
+.identity, .contact { grid-column: 2; }
+.headline { color: color-mix(in srgb, var(--accent) 36%, white); }
+.contact, .contact > * + *::before { color: #E2E8F0; }
+.sections { padding: .36in .55in .42in; }

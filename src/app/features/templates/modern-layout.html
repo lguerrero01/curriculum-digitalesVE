@@ -1,0 +1,57 @@
+@let cv = content();
+@let showSidebar = sidebar;
+@let hasSidebar = showSidebar && (cv.foto || cv.contacto.length || sidebarSections().length);
+<article class="cv page" [class.has-sidebar]="hasSidebar">
+  <div class="main">
+    @if (cv.nombre || cv.cargo || (!showSidebar && cv.contacto.length) || (timeline && cv.foto)) {
+      <header>
+        @if (timeline && cv.foto) {
+          <img class="photo" [src]="cv.foto" alt="Fotografía profesional">
+        }
+        @if (cv.nombre || cv.cargo) {
+          <div class="identity">
+            @if (cv.nombre) { <h1>{{ cv.nombre }}</h1> }
+            @if (cv.cargo) { <p class="headline">{{ cv.cargo }}</p> }
+          </div>
+        }
+        @if (!showSidebar && cv.contacto.length) {
+          <ng-container [ngTemplateOutlet]="contact" />
+        }
+      </header>
+    }
+    <div class="sections">
+      <ng-container [ngTemplateOutlet]="sections" [ngTemplateOutletContext]="{ $implicit: mainSections() }" />
+    </div>
+  </div>
+  @if (hasSidebar) {
+    <aside>
+      @if (cv.foto) { <img class="photo" [src]="cv.foto" alt="Fotografía profesional"> }
+      @if (cv.contacto.length) { <ng-container [ngTemplateOutlet]="contact" /> }
+      <ng-container [ngTemplateOutlet]="sections" [ngTemplateOutletContext]="{ $implicit: sidebarSections() }" />
+    </aside>
+  }
+</article>
+
+<ng-template #contact>
+  <div class="contact">
+    @for (value of technical ? cv.contactoSinLinkedin : cv.contacto; track $index) {
+      <span>{{ value }}</span>
+    }
+    @if (technical && cv.linkedin) {
+      @if (linkedinUrl(); as url) {
+        <a [href]="url">{{ cv.linkedin }}</a>
+      } @else {
+        <span>{{ cv.linkedin }}</span>
+      }
+    }
+  </div>
+</ng-template>
+
+<ng-template #sections let-items>
+  @for (item of items; track item.id) {
+    @let section = renderSection(item);
+    <app-cv-section [heading]="section.heading" [entries]="section.entries ?? []"
+      [jobs]="section.jobs ?? []" [bullets]="section.bullets" [visible]="section.visible ?? false"
+      [tags]="hasTags(section)" [timeline]="timeline" />
+  }
+</ng-template>

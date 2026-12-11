@@ -1,0 +1,16 @@
+.cv {
+  --accent: var(--cv-accent, #B08D57);
+  padding: .66in .78in;
+  font-family: Lora, Georgia, serif;
+  --heading-font: Lora, Georgia, serif;
+  --heading-color: var(--color-text);
+  --heading-align: center;
+  --heading-case: uppercase;
+  --heading-tracking: .14em;
+  --heading-rule: 1px solid color-mix(in srgb, var(--accent) 70%, white);
+  --heading-padding: 1.5mm;
+  --section-margin: 0 0 5.5mm;
+}
+header { text-align: center; border-bottom: 1px solid var(--accent); padding-bottom: 4mm; }
+h1 { font: 700 32pt/1.1 'Playfair Display', Georgia, serif; }
+.headline { color: var(--color-text); letter-spacing: .07em; }

@@ -17,9 +17,15 @@ function skillEntries(value: string): string[] {
 export function cvContent(cv: CvModel) {
   const personal = cv.personal;
   const adicional = rich(cv.adicional.contenido);
+  const linkedin = personal.linkedin.trim();
+  const contactoSinLinkedin = nonempty([personal.telefono, personal.email, personal.ubicacion]);
+  const formacion = cv.formacion.map(item => ({
+    empresa: item.titulo.trim(), cargo: item.institucion.trim(), fechas: item.fechas.trim(), resumen: '',
+  })).filter(item => Object.values(item).some(Boolean));
   return {
     nombre: personal.nombre.trim(), cargo: personal.cargo.trim(), foto: personal.foto,
-    contacto: nonempty([personal.telefono, personal.email, personal.ubicacion, personal.linkedin]),
+    linkedin, contactoSinLinkedin,
+    contacto: linkedin ? [...contactoSinLinkedin, linkedin] : contactoSinLinkedin,
     perfil: rich(cv.perfil), objetivo: rich(cv.objetivo),
     experiencias: cv.experiencias.map(job => ({
       empresa: job.empresa.trim(),
@@ -27,7 +33,8 @@ export function cvContent(cv: CvModel) {
       fechas: job.fechas.trim(),
       resumen: rich(job.resumen),
     })).filter(job => Object.values(job).some(Boolean)),
-    formacion: plainEntries(cv.formacion.map(item => nonempty([item.titulo, item.institucion, item.fechas]).join(' | '))),
+    formacion: plainEntries(formacion.map(item => nonempty([item.empresa, item.cargo, item.fechas]).join(' | '))),
+    formacionCronologica: formacion,
     cursos: plainEntries(cv.cursos.map(item => nonempty([item.nombre, item.entidad, item.fecha]).join(' | '))),
     habilidades: skillEntries(cv.habilidadesTecnicas),
     aptitudes: skillEntries(cv.aptitudes),
@@ -44,7 +51,9 @@ export function cvContent(cv: CvModel) {
 }
 
 export type CvContent = ReturnType<typeof cvContent>;
-interface AtsSection {
+export interface AtsSection {
+  id: 'perfil' | 'objetivo' | 'habilidades' | 'aptitudes' | 'experiencias' | 'formacion'
+    | 'cursos' | 'idiomas' | 'adicional' | 'referencias';
   heading: string;
   entries?: string[];
   jobs?: CvContent['experiencias'];
@@ -58,15 +67,15 @@ export function sectionVisible(section: Pick<AtsSection, 'visible' | 'entries' |
 
 export function atsSections(cv: CvContent): AtsSection[] {
   return [
-    { heading: 'Perfil profesional', entries: cv.perfil ? [cv.perfil] : [], bullets: false },
-    { heading: 'Objetivo profesional', entries: cv.objetivo ? [cv.objetivo] : [], bullets: false },
-    { heading: 'Habilidades técnicas', entries: cv.habilidades, bullets: true },
-    { heading: 'Aptitudes profesionales', entries: cv.aptitudes, bullets: true },
-    { heading: 'Experiencia laboral', jobs: cv.experiencias, bullets: false },
-    { heading: 'Formación académica', entries: cv.formacion, bullets: true },
-    { heading: 'Cursos y certificaciones', entries: cv.cursos, bullets: true },
-    { heading: 'Idiomas', entries: cv.idiomas, bullets: true },
-    { heading: cv.adicionalTitulo, entries: cv.adicional ? [cv.adicional] : [], bullets: false, visible: cv.adicionalVisible },
-    { heading: 'Referencias', entries: cv.referencias, bullets: false },
+    { id: 'perfil', heading: 'Perfil profesional', entries: cv.perfil ? [cv.perfil] : [], bullets: false },
+    { id: 'objetivo', heading: 'Objetivo profesional', entries: cv.objetivo ? [cv.objetivo] : [], bullets: false },
+    { id: 'habilidades', heading: 'Habilidades técnicas', entries: cv.habilidades, bullets: true },
+    { id: 'aptitudes', heading: 'Aptitudes profesionales', entries: cv.aptitudes, bullets: true },
+    { id: 'experiencias', heading: 'Experiencia laboral', jobs: cv.experiencias, bullets: false },
+    { id: 'formacion', heading: 'Formación académica', entries: cv.formacion, bullets: true },
+    { id: 'cursos', heading: 'Cursos y certificaciones', entries: cv.cursos, bullets: true },
+    { id: 'idiomas', heading: 'Idiomas', entries: cv.idiomas, bullets: true },
+    { id: 'adicional', heading: cv.adicionalTitulo, entries: cv.adicional ? [cv.adicional] : [], bullets: false, visible: cv.adicionalVisible },
+    { id: 'referencias', heading: 'Referencias', entries: cv.referencias, bullets: false },
   ];
 }

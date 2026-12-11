@@ -1,0 +1,11 @@
+.cv {
+  --accent: var(--cv-accent, #202020);
+  --section-margin: .16in 0 0;
+  --heading-size: 12pt;
+  --heading-color: var(--accent);
+  font: 11pt/1.4 Arial, sans-serif;
+  color: #202020;
+  padding: .65in;
+}
+h1 { font-size: 21pt; margin: 0 0 .08in; }
+p { margin: 0 0 .06in; }

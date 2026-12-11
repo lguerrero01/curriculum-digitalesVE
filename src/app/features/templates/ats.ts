@@ -17,11 +17,7 @@ import { CvSection } from './cv-section';
       }
     </article>
   `,
-  styles: `
-    .cv { font: 11pt/1.4 Arial, sans-serif; color: #202020; padding: .65in; --section-margin: .16in 0 0; --heading-size: 12pt; }
-    h1 { font-size: 21pt; margin: 0 0 .08in; }
-    p { margin: 0 0 .06in; }
-  `,
+  styleUrl: './ats.scss',
 })
 export class Ats {
   readonly content = input.required<CvContent>();

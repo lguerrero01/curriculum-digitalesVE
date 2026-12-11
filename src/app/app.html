@@ -63,11 +63,32 @@
       <div class="preview-tools no-print">
         <label>Plantilla
           <select #template (change)="store.select($any(template.value))">
-            @for (plantilla of plantillas; track plantilla) {
-              <option [value]="plantilla" [selected]="plantilla === store.plantilla()">{{ plantillaLabels[plantilla] }}</option>
+            @for (group of templateGroups; track group.label) {
+              <optgroup [label]="group.label">
+                @for (item of group.templates; track item.id) {
+                  <option [value]="item.id" [selected]="item.id === store.plantilla()">{{ item.label }}</option>
+                }
+              </optgroup>
             }
           </select>
         </label>
+        <fieldset class="accent-picker">
+          <legend>Color principal</legend>
+          <div class="actions">
+            <input #accentInput type="color" aria-label="Color principal" aria-describedby="accent-contrast"
+              [value]="accent().toLowerCase()" (change)="store.selectAccent(accentInput.value)">
+            @for (sample of accentSamples; track sample.hex) {
+              <button type="button" class="accent-sample" [style.--sample]="sample.hex"
+                [attr.aria-label]="sample.label" [attr.aria-pressed]="store.cv().colorPrincipal === sample.hex"
+                (click)="store.selectAccent(sample.hex)"></button>
+            }
+            <button type="button" [attr.aria-pressed]="!store.cv().colorPrincipal"
+              (click)="store.selectAccent('')">Color de la plantilla</button>
+          </div>
+          <small id="accent-contrast" role="status">
+            @if (lowContrast()) { El contraste con blanco es inferior a 4,5:1. }
+          </small>
+        </fieldset>
         <div class="actions">
           <button type="button" class="solid" (click)="print()">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>

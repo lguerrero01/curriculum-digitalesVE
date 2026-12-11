@@ -1,0 +1,22 @@
+.cv {
+  --accent: var(--cv-accent, #7C3AED);
+  padding: .48in .52in;
+  font-size: 9.5pt;
+  line-height: 1.31;
+  --heading-font: 'JetBrains Mono', monospace;
+  --heading-size: 10pt;
+  --heading-case: uppercase;
+  --heading-tracking: .035em;
+  --heading-rule: 1px solid color-mix(in srgb, var(--accent) 25%, white);
+  --heading-padding: 1mm;
+  --heading-margin: 0 0 1.6mm;
+  --section-margin: 0 0 3.6mm;
+  --job-margin: 0 0 2mm;
+  --tags-display: grid;
+  --tags-columns: repeat(3, minmax(0, 1fr));
+  --tag-radius: 1mm;
+}
+header { display: flex; align-items: start; justify-content: space-between; gap: 5mm; border-bottom: 2px solid var(--accent); padding-bottom: 3mm; margin-bottom: 4mm; }
+h1 { font-size: 24pt; }
+.contact { margin: 0 0 0 auto; text-align: right; display: grid; gap: .45mm; }
+.contact > * + *::before { content: none; }

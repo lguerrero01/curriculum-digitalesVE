@@ -30,10 +30,26 @@ $env:CI = 'true'
 | `src/app/core/utils` | Conteo de palabras y preparación del contenido visible. |
 | `src/app/shared` | Editor de texto enriquecido y contador de palabras reutilizables. |
 | `src/app/features/editor` | Signal Forms para editar los campos y registros del currículum. |
-| `src/app/features/templates` | Selector, cuatro plantillas y renderizado compartido de secciones. |
+| `src/app/features/templates` | Registro de nueve plantillas y renderizado compartido de secciones. |
 | `src/app/features/ai-modal` | Diálogo para copiar el prompt y aplicar la respuesta JSON. |
 
-`CvModel` contiene los datos personales (incluida la foto como data URL), perfil, objetivo, habilidades técnicas (`habilidadesTecnicas`) y aptitudes profesionales (`aptitudes`) como cadenas HTML, listas de experiencias, formación, cursos, referencias personales e idiomas, apartados adicionales y la plantilla seleccionada. Cada campo de habilidades y aptitudes tiene una meta de ocho entradas. Al recuperar un borrador o importar un JSON antiguo, los arreglos de habilidades y aptitudes se convierten en listas HTML con una viñeta por entrada no vacía. Cada elemento de `referencias` guarda nombre, cargo o relación, empresa, teléfono y correo. Al abrir un borrador o importar un JSON antiguo, el texto de referencias se convierte a la lista de contactos. `createEmptyCv()` genera un borrador vacío. Las plantillas son `ejecutiva`, `harvard`, `harvard-sin-foto` y `ats`.
+`CvModel` contiene los datos personales (incluida la foto como data URL), perfil, objetivo, habilidades técnicas (`habilidadesTecnicas`) y aptitudes profesionales (`aptitudes`) como cadenas HTML, listas de experiencias, formación, cursos, referencias personales e idiomas, apartados adicionales y la plantilla seleccionada. Cada campo de habilidades y aptitudes tiene una meta de ocho entradas. Al recuperar un borrador o importar un JSON antiguo, los arreglos de habilidades y aptitudes se convierten en listas HTML con una viñeta por entrada no vacía. Cada elemento de `referencias` guarda nombre, cargo o relación, empresa, teléfono y correo. Al abrir un borrador o importar un JSON antiguo, el texto de referencias se convierte a la lista de contactos. `createEmptyCv()` genera un borrador vacío.
+
+## Plantillas
+
+| Grupo | Diseño | Identificador |
+| --- | --- | --- |
+| Clásicas | Ejecutiva | `ejecutiva` |
+| Clásicas | Harvard con foto | `harvard` |
+| Clásicas | Harvard sin foto | `harvard-sin-foto` |
+| Clásicas | Modo ATS Estricto (1 columna) | `ats` |
+| Modernas | Moderna Minimal | `moderna` |
+| Modernas | Lateral Clara | `lateral` |
+| Modernas | Trayectoria | `timeline` |
+| Modernas | Elegante Serif | `elegante` |
+| Modernas | Compacta Tech | `compacta` |
+
+`colorPrincipal` guarda el acento elegido como `#RRGGBB`. Con una cadena vacía, la vista previa y la impresión usan el color de la plantilla y Word usa `#075487` en los títulos de sección. Word conserva la estructura ATS común.
 
 ## Instalar la app
 

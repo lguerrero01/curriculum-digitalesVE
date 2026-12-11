@@ -1,0 +1,20 @@
+.cv {
+  --accent: var(--cv-accent, #0F766E);
+  --heading-case: uppercase;
+  --heading-tracking: .055em;
+  --heading-size: 10pt;
+}
+.has-sidebar { display: grid; grid-template-columns: minmax(0, 1fr) 2.55in; }
+.main { padding: .54in .42in .45in .55in; }
+aside {
+  padding: .54in .3in .45in;
+  background: #F1F5F9;
+  border-inline-start: 1px solid color-mix(in srgb, var(--accent) 14%, white);
+  font-size: 9pt;
+  --heading-size: 9pt;
+  --tag-radius: 6mm;
+}
+h1 { font-size: 29pt; }
+.photo { margin: 0 auto 5mm; width: 1.18in; height: 1.18in; }
+.contact { display: grid; gap: 1mm; margin: 0 0 5mm; }
+.contact > * + *::before { content: none; }
