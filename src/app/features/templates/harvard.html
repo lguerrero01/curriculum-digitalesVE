@@ -1,6 +1,7 @@
 @let cv = content();
 <div class="cv document">
-  <article class="page">
+  <article #page class="page">
+    <div #flow>
     @if (cv.nombre || cv.cargo || cv.contacto.length || (withPhoto() && cv.foto)) {
       <header [class.with-photo]="withPhoto() && cv.foto">
         @if (withPhoto() && cv.foto) { <img class="photo" [src]="cv.foto" alt="Fotografía profesional"> }
@@ -14,6 +15,7 @@
     @for (section of sections().main; track section.id) {
       <app-cv-section [class.summary]="section.id === 'perfil'" [section]="section" [skills]="section.skills" />
     }
-    @if (cv.nombre) { <div class="signature">{{ cv.nombre }}</div> }
+    </div>
+    @if (cv.nombre && multiPage()) { <div class="signature">{{ cv.nombre }}</div> }
   </article>
 </div>
