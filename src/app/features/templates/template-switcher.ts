@@ -62,7 +62,6 @@ export class TemplateSwitcher {
       this.spec();
       resize.disconnect();
       resize.observe(host);
-      // The first page stays mounted even when Harvard adds or removes its continuation.
       const firstPage = host.querySelector('.page');
       if (firstPage) resize.observe(firstPage);
     } });

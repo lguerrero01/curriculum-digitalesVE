@@ -22,6 +22,4 @@ h1 { color: var(--accent); font: 700 23pt/1.02 Georgia, 'Times New Roman', serif
 .headline { font-size: 8.6pt; font-weight: 700; text-transform: uppercase; margin-bottom: 2mm; }
 .contact { display: flex; flex-wrap: wrap; gap: 2mm 4mm; font-size: 8pt; font-weight: 700; }
 .summary { --entry-size: 9pt; --entry-line: 1.18; --entry-align: justify; --section-padding: 2mm 0; }
-.objective { --section-bottom: none; }
-.page-continuation { display: flex; flex-direction: column; justify-content: space-between; gap: 6mm; }
-.signature { text-align: center; font-size: 9pt; font-weight: 800; text-transform: uppercase; }
+.signature { margin-top: 6mm; break-inside: avoid; text-align: center; font-size: 9pt; font-weight: 800; text-transform: uppercase; }

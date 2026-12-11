@@ -14,28 +14,22 @@ export interface TemplateSpec {
   component: Type<unknown>;
   inputs?: { variant: ModernVariant; contactLayout: 'inline' | 'column' };
   accentDefault: string;
-  zonas: Record<'main' | 'sidebar' | 'continuation', SeccionId[]>;
+  zonas: Record<'main' | 'sidebar', SeccionId[]>;
   headings?: Partial<Record<SeccionId, string>>;
   skillsDisplay: 'bullets' | 'tags' | 'columns';
   jobsDisplay: 'list' | 'timeline';
   photoSlot: 'header' | 'sidebar' | 'none';
   referencesBulleted?: boolean;
-  firstPageJobLimit?: number;
 }
 
 const allSections = Object.keys(seccionLabels) as SeccionId[];
-const singleColumn = { main: allSections, sidebar: [], continuation: [] };
+const singleColumn = { main: allSections, sidebar: [] };
 const shortSkillHeadings = { habilidades: 'Habilidades', aptitudes: 'Aptitudes' };
-const harvardContinuation: SeccionId[] = ['experiencia', 'objetivo', 'adicional', 'referencias'];
 const harvard: Omit<TemplateSpec, 'id' | 'label'> = {
   grupo: 'clasicas', component: HarvardLayout, accentDefault: '#174f78',
-  zonas: {
-    ...singleColumn,
-    main: allSections.filter(id => id === 'experiencia' || !harvardContinuation.includes(id)),
-    continuation: harvardContinuation,
-  },
+  zonas: singleColumn,
   headings: { perfil: '', ...shortSkillHeadings },
-  skillsDisplay: 'columns', jobsDisplay: 'list', photoSlot: 'header', firstPageJobLimit: 3,
+  skillsDisplay: 'columns', jobsDisplay: 'list', photoSlot: 'header',
 };
 
 const ejecutivaSidebar: SeccionId[] = ['formacion', 'cursos', 'habilidades', 'aptitudes', 'idiomas'];
