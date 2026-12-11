@@ -1,19 +1,22 @@
 import { Component, computed, input } from '@angular/core';
 import { SeccionId } from '../../core/models/cv.model';
 import { atsSections, CvContent, seccionesDe } from '../../core/utils/cv-content';
+import { ContactList } from '../../shared/contact-list/contact-list';
 import { CvSection } from './cv-section';
 
 const sidebarIds: readonly SeccionId[] = ['formacion', 'cursos', 'habilidades', 'aptitudes', 'idiomas'];
 
 @Component({
   selector: 'app-ejecutiva',
-  imports: [CvSection],
+  imports: [CvSection, ContactList],
   template: `
     @let cv = content();
     <article class="cv page">
       <aside>
         @if (cv.foto) { <div class="photo-wrap"><img [src]="cv.foto" alt="Fotografía profesional"></div> }
-        @for (contact of cv.contacto; track $index) { <p class="contact">{{ contact }}</p> }
+        @if (cv.contacto.length) {
+          <app-contact-list class="contact" [items]="cv.contacto" [showIcons]="cv.mostrarIconos" layout="column" />
+        }
         @for (section of sidebarSections(); track section.id) {
           <app-cv-section [section]="section" />
         }

@@ -17,5 +17,4 @@
 }
 header { display: flex; align-items: start; justify-content: space-between; gap: 5mm; border-bottom: 2px solid var(--accent); padding-bottom: 3mm; margin-bottom: 4mm; }
 h1 { font-size: 24pt; }
-.contact { margin: 0 0 0 auto; text-align: right; display: grid; gap: .45mm; }
-.contact > * + *::before { content: none; }
+.contact { --contact-gap: .45mm; --contact-link-color: var(--accent); margin: 0 0 0 auto; text-align: right; }

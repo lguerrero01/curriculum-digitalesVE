@@ -14,19 +14,52 @@ function skillEntries(value: string): string[] {
   return richEntries(value).map(entry => '<p>' + entry + '</p>');
 }
 
+const tiposContacto = ['telefono', 'email', 'ubicacion', 'linkedin', 'sitioWeb', 'github', 'instagram', 'x', 'behance'] as const;
+export type TipoContacto = typeof tiposContacto[number];
+
+export interface Contacto {
+  tipo: TipoContacto;
+  texto: string;
+  href: string | null;
+}
+
+function contactoWeb(valor: string): string | null {
+  if (/\s|\\/.test(valor) || (/^[\w+.-]+:\/\//.test(valor) && !/^https?:\/\//i.test(valor))) return null;
+  const href = /^https?:\/\//i.test(valor) ? valor : 'https://' + valor.replace(/^\/\//, '');
+  try {
+    const url = new URL(href);
+    return url.username || url.password ? null : url.href;
+  } catch {
+    return null;
+  }
+}
+
+function datosContacto(personal: CvModel['personal']): Contacto[] {
+  return tiposContacto.flatMap<Contacto>(tipo => {
+    const valor = personal[tipo].trim();
+    if (!valor) return [];
+    switch (tipo) {
+      case 'telefono':
+      case 'email':
+      case 'ubicacion':
+        return [{ tipo, texto: valor, href: null }];
+      default:
+        return [{ tipo, texto: valor.replace(/^(?:https?:)?\/\//i, ''), href: contactoWeb(valor) }];
+    }
+  });
+}
+
 export function cvContent(cv: CvModel) {
   const personal = cv.personal;
   const adicional = rich(cv.adicional.contenido);
-  const linkedin = personal.linkedin.trim();
-  const contactoSinLinkedin = nonempty([personal.telefono, personal.email, personal.ubicacion]);
   const formacion = cv.formacion.map(item => ({
     empresa: item.titulo.trim(), cargo: item.institucion.trim(), fechas: item.fechas.trim(), resumen: '',
   })).filter(item => Object.values(item).some(Boolean));
   return {
     ordenSecciones: cv.ordenSecciones,
     nombre: personal.nombre.trim(), cargo: personal.cargo.trim(), foto: personal.foto,
-    linkedin, contactoSinLinkedin,
-    contacto: linkedin ? [...contactoSinLinkedin, linkedin] : contactoSinLinkedin,
+    contacto: datosContacto(personal),
+    mostrarIconos: cv.mostrarIconos,
     perfil: rich(cv.perfil), objetivo: rich(cv.objetivo),
     experiencias: cv.experiencias.map(job => ({
       empresa: job.empresa.trim(),

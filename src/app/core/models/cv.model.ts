@@ -49,9 +49,14 @@ export const richFields = [
 
 export type FotoForma = 'circulo' | 'rectangulo';
 
+const personalTextDefaults = {
+  nombre: '', cargo: '', email: '', telefono: '', ubicacion: '', linkedin: '',
+  sitioWeb: '', github: '', instagram: '', x: '', behance: '', foto: '',
+};
+
 export interface CvModel {
   ordenSecciones: SeccionId[];
-  personal: { nombre: string; cargo: string; email: string; telefono: string; ubicacion: string; linkedin: string; foto: string; fotoForma: FotoForma };
+  personal: typeof personalTextDefaults & { fotoForma: FotoForma };
   perfil: string;
   objetivo: string;
   habilidadesTecnicas: string;
@@ -63,6 +68,7 @@ export interface CvModel {
   idiomas: string[];
   plantilla: Plantilla;
   colorPrincipal: string;
+  mostrarIconos: boolean;
   adicional: { titulo: string; contenido: string };
 }
 
@@ -75,10 +81,10 @@ export type Referencia = typeof referenciaVacia;
 export function createEmptyCv(): CvModel {
   return {
     ordenSecciones: [...ordenPredeterminado],
-    personal: { nombre: '', cargo: '', email: '', telefono: '', ubicacion: '', linkedin: '', foto: '', fotoForma: 'rectangulo' },
+    personal: { ...personalTextDefaults, fotoForma: 'rectangulo' },
     perfil: '', objetivo: '', habilidadesTecnicas: '', aptitudes: '',
     experiencias: [], formacion: [], cursos: [], referencias: [], idiomas: [],
-    plantilla: 'ejecutiva', colorPrincipal: '', adicional: { titulo: '', contenido: '' },
+    plantilla: 'ejecutiva', colorPrincipal: '', mostrarIconos: true, adicional: { titulo: '', contenido: '' },
   };
 }
 
@@ -124,21 +130,22 @@ export function parseCv(value: unknown): CvModel {
   if (!data['personal']) throw new Error('Falta la sección personal del currículum.');
   const defaults = createEmptyCv();
   const { fotoForma, ...personalData } = object(data['personal']);
-  const { fotoForma: defaultShape, ...fields } = defaults.personal;
   const personal = {
-    ...row(fields, personalData),
-    fotoForma: fotoForma === 'circulo' ? 'circulo' as const : defaultShape,
+    ...row(personalTextDefaults, personalData),
+    fotoForma: fotoForma === 'circulo' ? 'circulo' as const : defaults.personal.fotoForma,
   };
   if (personal.foto && !imageDataUrl.test(personal.foto)) throw new Error('La fotografía debe ser una imagen válida en formato data URL.');
   const plantilla = (data['plantilla'] ?? defaults.plantilla) as Plantilla;
   if (!plantillas.includes(plantilla)) throw new Error('La plantilla indicada no existe.');
+  const mostrarIconos = data['mostrarIconos'] === undefined ? defaults.mostrarIconos : data['mostrarIconos'];
+  if (typeof mostrarIconos !== 'boolean') throw new Error('Mostrar iconos debe ser un valor booleano.');
   const adicionalData = object(data['adicional'] ?? {});
   const adicional = row(defaults.adicional, adicionalData);
   const referencias = data['referencias'] === undefined
     ? migrarReferencias(string(adicionalData['referencias']))
     : array(data['referencias']).map(value => row(referenciaVacia, value));
   return {
-    personal, plantilla, colorPrincipal: normalizeAccent(data['colorPrincipal']),
+    personal, plantilla, mostrarIconos, colorPrincipal: normalizeAccent(data['colorPrincipal']),
     ordenSecciones: parseOrdenSecciones(data['ordenSecciones']),
     perfil: rich(data['perfil']), objetivo: rich(data['objetivo']),
     habilidadesTecnicas: skillList(data['habilidadesTecnicas']), aptitudes: skillList(data['aptitudes']),

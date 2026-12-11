@@ -7,9 +7,7 @@
         <div>
           @if (cv.nombre) { <h1>{{ cv.nombre }}</h1> }
           @if (cv.cargo) { <div class="headline">{{ cv.cargo }}</div> }
-          <div class="contact">
-            @for (contact of cv.contacto; track $index) { <span>{{ contact }}</span> }
-          </div>
+          <app-contact-list class="contact" [items]="cv.contacto" [showIcons]="cv.mostrarIconos" />
         </div>
       </header>
     }

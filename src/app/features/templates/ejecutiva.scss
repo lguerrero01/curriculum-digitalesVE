@@ -3,21 +3,21 @@ aside {
   min-height: var(--page-content-height);
   background: var(--accent);
   color: white;
-  padding: .38in .22in .35in .25in;
+  padding: .3in .22in .3in .25in;
   --section-top: 1px solid #ffffffbd;
-  --section-margin: .18in 0 0;
-  --section-padding: .12in 0 0;
-  --heading-size: 15pt;
+  --section-margin: .12in 0 0;
+  --section-padding: .09in 0 0;
+  --heading-size: 14pt;
   --heading-case: uppercase;
   --heading-line: 1.05;
-  --heading-margin: 0 0 6px;
-  --entry-size: 9.2pt;
-  --entry-line: 1.25;
+  --heading-margin: 0 0 4px;
+  --entry-size: 9pt;
+  --entry-line: 1.2;
   --entry-margin: 0;
 }
-.photo-wrap { height: 2.15in; display: flex; justify-content: center; margin-bottom: .28in; }
-img { width: 1.65in; height: 2.05in; border: 3px solid white; object-fit: cover; border-radius: var(--photo-radius, 0); background: #dce4e9; }
-.contact { font-size: 10pt; font-weight: bold; line-height: 1.35; margin: 0 0 .14in; }
+.photo-wrap { display: flex; justify-content: center; margin-bottom: .2in; }
+img { width: 1.5in; height: 1.85in; border: 3px solid white; object-fit: cover; border-radius: var(--photo-radius, 0); background: #dce4e9; }
+.contact { --contact-gap: .14in; font-size: 10pt; font-weight: bold; line-height: 1.35; margin: 0 0 .14in; }
 .main {
   padding-inline-start: .18in;
   --section-margin: 0 0 .18in;
@@ -38,3 +38,5 @@ img { width: 1.65in; height: 2.05in; border: 3px solid white; object-fit: cover;
 h1 { text-align: right; color: var(--accent); font: bold 22pt/1.02 Georgia, serif; text-transform: uppercase; margin: 0 0 .16in; }
 .headline { text-align: right; font-weight: bold; margin: 0 0 .16in; }
 .profile { --section-margin: 0 0 .16in; --entry-line: 1.27; --entry-align: justify; }
+
+:host-context(.photo-circle) img { height: 1.5in; }

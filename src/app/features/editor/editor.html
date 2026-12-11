@@ -7,8 +7,21 @@
       <label>Correo electrónico<input type="email" [formField]="form.personal.email" autocomplete="email"></label>
       <label>Teléfono<input type="tel" [formField]="form.personal.telefono" autocomplete="tel"></label>
       <label>Ciudad, estado y país<input [formField]="form.personal.ubicacion"></label>
-      <label>LinkedIn<input type="url" [formField]="form.personal.linkedin"></label>
-      <label class="wide">Fotografía profesional<input #photo type="file" accept="image/*" (change)="loadPhoto(photo)"></label>
+      <label>LinkedIn<input type="url" [formField]="form.personal.linkedin" autocomplete="off"></label>
+      <label>Sitio web<input type="url" [formField]="form.personal.sitioWeb" autocomplete="url"></label>
+      <label>GitHub<input type="url" [formField]="form.personal.github" autocomplete="off"></label>
+      <label>Instagram<input type="url" [formField]="form.personal.instagram" autocomplete="off"></label>
+      <label>X (Twitter)<input type="url" [formField]="form.personal.x" autocomplete="off"></label>
+      <label>Behance<input type="url" [formField]="form.personal.behance" autocomplete="off"></label>
+      <label class="wide contact-switch">
+        <input type="checkbox" role="switch" [formField]="form.mostrarIconos">
+        Mostrar iconos en los datos de contacto
+      </label>
+      <div class="wide stack photo-field">
+        <span>Fotografía profesional</span>
+        <input #photo hidden type="file" accept="image/*" (change)="loadPhoto(photo)">
+        <button type="button" (click)="photo.click()">{{ form().value().personal.foto ? 'Cambiar foto' : 'Elegir foto' }}</button>
+      </div>
       @if (form().value().personal.foto) {
         <div class="photo-control wide" [class.photo-circle]="form().value().personal.fotoForma === 'circulo'">
           <img [src]="form().value().personal.foto" alt="Fotografía actual">

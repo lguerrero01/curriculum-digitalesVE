@@ -20,5 +20,5 @@ header {
 .photo { width: .9in; height: 1.2in; grid-row: span 2; border: 2px solid var(--accent); }
 .identity, .contact { grid-column: 2; }
 .headline { color: color-mix(in srgb, var(--accent) 36%, white); }
-.contact, .contact > * + *::before { color: #E2E8F0; }
+.contact { color: #E2E8F0; }
 .sections { padding-block-start: .25in; }

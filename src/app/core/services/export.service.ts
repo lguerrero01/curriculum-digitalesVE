@@ -23,7 +23,7 @@ export class ExportService {
     };
     add(cv.nombre, HeadingLevel.TITLE);
     add(cv.cargo);
-    add(cv.contacto.join(' | '));
+    add(cv.contacto.map(({ texto }) => texto).join(' | '));
     for (const section of atsSections(cv)) {
       if (!sectionVisible(section)) continue;
       add(section.heading, HeadingLevel.HEADING_2);

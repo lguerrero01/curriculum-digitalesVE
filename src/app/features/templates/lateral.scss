@@ -17,5 +17,4 @@ aside {
 }
 h1 { font-size: 29pt; }
 .photo { margin: 0 auto 5mm; width: 1.18in; height: 1.57in; border-radius: var(--photo-radius, 6px); }
-.contact { display: grid; gap: 1mm; margin: 0 0 5mm; }
-.contact > * + *::before { content: none; }
+.contact { --contact-gap: 1mm; margin: 0 0 5mm; }

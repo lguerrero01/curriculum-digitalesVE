@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { SeccionId } from '../../core/models/cv.model';
 import { atsSections, CvContent, seccionesDe, sectionVisible } from '../../core/utils/cv-content';
+import { ContactList } from '../../shared/contact-list/contact-list';
 import { CvSection } from './cv-section';
 
 const firstPageJobLimit = 3;
@@ -9,7 +10,7 @@ const secondPageIds: readonly SeccionId[] = ['experiencia', ...secondPageOnly];
 
 @Component({
   selector: 'app-harvard-layout',
-  imports: [CvSection],
+  imports: [CvSection, ContactList],
   templateUrl: './harvard.html',
   styleUrl: './harvard.scss',
 })

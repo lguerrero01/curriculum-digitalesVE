@@ -8,16 +8,11 @@ export abstract class ModernLayout {
   protected readonly sidebarIds: readonly SeccionId[] = [];
   protected get sidebar(): boolean { return this.sidebarIds.length > 0; }
   protected readonly timeline: boolean = false;
-  protected readonly technical: boolean = false;
+  protected readonly contactLayout: 'inline' | 'column' = 'inline';
 
   private readonly sections = computed(() => atsSections(this.content()).filter(sectionVisible));
   protected readonly mainSections = computed(() => seccionesDe(this.sections(), this.sidebarIds, true));
   protected readonly sidebarSections = computed(() => seccionesDe(this.sections(), this.sidebarIds));
-  protected readonly linkedinUrl = computed(() => {
-    const value = this.content().linkedin;
-    return /^https?:\/\//i.test(value) ? value
-      : /^(?:[\w-]+\.)?linkedin\.com\//i.test(value) ? 'https://' + value : null;
-  });
 
   protected renderSection(section: AtsSection): AtsSection {
     return this.timeline && section.id === 'formacion'

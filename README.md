@@ -35,6 +35,8 @@ $env:CI = 'true'
 
 `CvModel` contiene los datos personales (incluida la foto como data URL), perfil, objetivo, habilidades técnicas (`habilidadesTecnicas`) y aptitudes profesionales (`aptitudes`) como cadenas HTML, listas de experiencias, formación, cursos, referencias personales e idiomas, apartados adicionales y la plantilla seleccionada. Cada campo de habilidades y aptitudes tiene una meta de ocho entradas. Al recuperar un borrador o importar un JSON antiguo, los arreglos de habilidades y aptitudes se convierten en listas HTML con una viñeta por entrada no vacía. Cada elemento de `referencias` guarda nombre, cargo o relación, empresa, teléfono y correo. Al abrir un borrador o importar un JSON antiguo, el texto de referencias se convierte a la lista de contactos. `createEmptyCv()` genera un borrador vacío.
 
+En **Datos personales** puedes añadir sitio web (`sitioWeb`), GitHub, Instagram, X (Twitter) y Behance, además de LinkedIn. Los enlaces web se muestran sin el prefijo `https://` y son clicables en el PDF. El interruptor **Mostrar iconos en los datos de contacto** está activado por defecto. ATS estricto y Word siempre muestran los datos de contacto sin iconos.
+
 ## Plantillas
 
 | Grupo | Diseño | Identificador |

@@ -11,6 +11,4 @@ header { margin-bottom: 6mm; break-inside: avoid; }
 h1 { margin: 0; font-size: 28pt; line-height: 1.08; font-weight: 700; }
 .headline { margin: 1.5mm 0 0; color: var(--accent); font-weight: 700; }
 .contact { margin-top: 2mm; color: var(--color-muted); font-size: 9pt; }
-.contact a { color: var(--accent); }
-.contact > * + *::before { content: ' · '; white-space: pre; color: var(--color-muted); }
 .photo { display: block; object-fit: cover; border-radius: var(--photo-radius, 0); width: 1in; height: 1in; }

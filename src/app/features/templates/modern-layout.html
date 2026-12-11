@@ -33,18 +33,8 @@
 </article>
 
 <ng-template #contact>
-  <div class="contact">
-    @for (value of technical ? cv.contactoSinLinkedin : cv.contacto; track $index) {
-      <span>{{ value }}</span>
-    }
-    @if (technical && cv.linkedin) {
-      @if (linkedinUrl(); as url) {
-        <a [href]="url">{{ cv.linkedin }}</a>
-      } @else {
-        <span>{{ cv.linkedin }}</span>
-      }
-    }
-  </div>
+  <app-contact-list class="contact" [items]="cv.contacto" [showIcons]="cv.mostrarIconos"
+    [layout]="contactLayout" separator=" · " />
 </ng-template>
 
 <ng-template #sections let-items>
