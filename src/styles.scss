@@ -40,6 +40,17 @@ summary { align-content: center; padding: 12px var(--space-md); border-radius: 1
 .stack > button { justify-self: start; }
 .wide { grid-column: 1 / -1; }
 fieldset { min-width: 0; padding: 12px; margin: 0; border: 1px solid var(--color-border); border-radius: 8px; }
+
+.section-order { margin: 0; list-style: none; }
+.section-order-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 4px 12px; border: 1px solid var(--color-border); border-radius: 8px; }
+.reorder-list > .cdk-drag { background: var(--surface); }
+.cdk-drag-preview { background: var(--surface, white); box-shadow: 0 6px 20px #0003; }
+.reorder-list > .cdk-drag-placeholder { opacity: .28; border-style: dashed; }
+@media (prefers-reduced-motion: no-preference) {
+  .reorder-list > .cdk-drag-animating,
+  .reorder-list.cdk-drop-list-dragging > .cdk-drag:not(.cdk-drag-placeholder) { transition: transform 200ms ease; }
+}
 legend { color: var(--color-muted); font-weight: 700; }
 .actions, .photo-control { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
 .photo-control img { width: 48px; height: 60px; object-fit: cover; }

@@ -11,9 +11,8 @@ import { CvSection } from './cv-section';
       @if (cv.nombre) { <h1>{{ cv.nombre }}</h1> }
       @if (cv.cargo) { <p><strong>{{ cv.cargo }}</strong></p> }
       @if (cv.contacto.length) { <p>{{ cv.contacto.join(' | ') }}</p> }
-      @for (section of sections(); track $index) {
-        <app-cv-section [heading]="section.heading" [entries]="section.entries ?? []"
-          [jobs]="section.jobs ?? []" [bullets]="section.bullets" [visible]="section.visible ?? false" />
+      @for (section of sections(); track section.id) {
+        <app-cv-section [section]="section" />
       }
     </article>
   `,

@@ -76,3 +76,8 @@ El borrador y el JSON guardan HTML limitado y siguen admitiendo datos antiguos e
 - **Guardar PDF** abre el diálogo de impresión. Selecciona **Guardar como PDF**, papel carta, escala al 100 % y desactiva encabezados y pies del navegador si aparecen. El documento conserva el texto seleccionable.
 - **Descargar Word** guarda un archivo `.docx` editable de una columna en formato ATS.
 - **Descargar JSON** guarda una copia editable de tus datos. Reábrela con **Importar JSON**.
+## Reordenar
+
+Arrastra el asa de puntos para cambiar el orden de las experiencias, la formación, los cursos o las referencias dentro de su lista. Los botones **Subir** y **Bajar** permiten hacer lo mismo con el teclado y anuncian la nueva posición al lector de pantalla.
+
+Abre **Orden de secciones** en el editor para cambiar el orden de los apartados del CV. El orden se guarda en el borrador y en el JSON, y se aplica a Word y a la vista previa. Las plantillas con columnas respetan el orden dentro de cada columna. Harvard lo aplica dentro de cada página y conserva su reparto de secciones y experiencias.

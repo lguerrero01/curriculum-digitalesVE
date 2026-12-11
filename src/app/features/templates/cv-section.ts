@@ -1,18 +1,19 @@
 import { booleanAttribute, Component, computed, input } from '@angular/core';
-import { CvContent, sectionVisible } from '../../core/utils/cv-content';
+import { AtsSection, sectionVisible } from '../../core/utils/cv-content';
 
 @Component({
   selector: 'app-cv-section',
   template: `
+    @let item = section();
     @if (hasContent()) {
       <section>
-        @if (heading()) { <h2>{{ heading() }}</h2> }
+        @if (item.heading) { <h2>{{ item.heading }}</h2> }
         <div class="entries" [class.tags]="tags()">
-          @for (entry of entries(); track $index) {
-            <div class="entry rich-content" [class.bullet]="bullets() && !tags()" [innerHTML]="entry"></div>
+          @for (entry of item.entries; track $index) {
+            <div class="entry rich-content" [class.bullet]="item.bullets && !tags()" [innerHTML]="entry"></div>
           }
         </div>
-        @for (job of jobs(); track $index) {
+        @for (job of item.jobs; track $index) {
           <div class="job" [class.timeline]="timeline()">
             @if (timeline()) { <div class="date">{{ job.fechas }}</div> }
             <div class="job-details">
@@ -55,14 +56,8 @@ import { CvContent, sectionVisible } from '../../core/utils/cv-content';
   `,
 })
 export class CvSection {
-  readonly heading = input('');
-  readonly visible = input(false, { transform: booleanAttribute });
-  readonly entries = input<string[]>([]);
-  readonly jobs = input<CvContent['experiencias']>([]);
-  readonly bullets = input(false, { transform: booleanAttribute });
+  readonly section = input.required<AtsSection>();
   readonly tags = input(false, { transform: booleanAttribute });
   readonly timeline = input(false, { transform: booleanAttribute });
-  protected readonly hasContent = computed(() => sectionVisible({
-    visible: this.visible(), entries: this.entries(), jobs: this.jobs(),
-  }));
+  protected readonly hasContent = computed(() => sectionVisible(this.section()));
 }

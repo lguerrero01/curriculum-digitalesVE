@@ -1,8 +1,11 @@
 import { Component, computed, input } from '@angular/core';
-import { CvContent } from '../../core/utils/cv-content';
+import { SeccionId } from '../../core/models/cv.model';
+import { atsSections, CvContent, seccionesDe, sectionVisible } from '../../core/utils/cv-content';
 import { CvSection } from './cv-section';
 
 const firstPageJobLimit = 3;
+const secondPageOnly: readonly SeccionId[] = ['objetivo', 'adicional', 'referencias'];
+const secondPageIds: readonly SeccionId[] = ['experiencia', ...secondPageOnly];
 
 @Component({
   selector: 'app-harvard-layout',
@@ -13,6 +16,22 @@ const firstPageJobLimit = 3;
 export class HarvardLayout {
   readonly content = input.required<CvContent>();
   readonly withPhoto = input.required<boolean>();
-  protected readonly firstPageJobs = computed(() => this.content().experiencias.slice(0, firstPageJobLimit));
-  protected readonly laterJobs = computed(() => this.content().experiencias.slice(firstPageJobLimit));
+  private readonly sections = computed(() => atsSections(this.content()));
+  protected readonly firstPage = computed(() => seccionesDe(this.sections(), secondPageOnly, true).map(section => {
+    switch (section.id) {
+      case 'perfil': return { ...section, heading: '' };
+      case 'habilidades': return { ...section, heading: 'Habilidades' };
+      case 'aptitudes': return { ...section, heading: 'Aptitudes' };
+      case 'experiencia': return { ...section, jobs: section.jobs?.slice(0, firstPageJobLimit) };
+      default: return section;
+    }
+  }));
+  protected readonly secondPage = computed(() => seccionesDe(this.sections(), secondPageIds).map(section => {
+    switch (section.id) {
+      case 'experiencia': return { ...section, heading: '', jobs: section.jobs?.slice(firstPageJobLimit) };
+      case 'referencias': return { ...section, bullets: !this.withPhoto() };
+      default: return section;
+    }
+  }));
+  protected readonly showSecondPage = computed(() => !this.withPhoto() || this.secondPage().some(sectionVisible));
 }

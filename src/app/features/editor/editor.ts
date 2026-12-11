@@ -1,10 +1,12 @@
 import { Component, computed, inject, linkedSignal, model } from '@angular/core';
+import { CdkDrag } from '@angular/cdk/drag-drop';
 import { FieldTree, form, FormField, FormValueControl, transformedValue } from '@angular/forms/signals';
-import { cursoVacio, CvModel, experienciaVacia, formacionVacia, imageDataUrl, referenciaVacia, SKILL_TARGET } from '../../core/models/cv.model';
+import { cursoVacio, CvModel, experienciaVacia, formacionVacia, imageDataUrl, referenciaVacia, seccionLabels, SKILL_TARGET } from '../../core/models/cv.model';
 import { CvStore } from '../../core/services/cv-store.service';
 import { richEntries } from '../../core/utils/rich-text';
 import { lines } from '../../core/utils/text';
 import { RichText } from '../../shared/rich-text/rich-text';
+import { ReorderControls, ReorderList, reorderedItems } from '../../shared/reorder/reorder';
 import { WordCounter } from '../../shared/word-counter/word-counter';
 
 @Component({
@@ -53,12 +55,13 @@ type EditorSection = Omit<RowSection, 'fields'> & {
 
 @Component({
   selector: 'app-editor',
-  imports: [FormField, LanguageLines, RichText, WordCounter],
+  imports: [CdkDrag, FormField, LanguageLines, ReorderControls, ReorderList, RichText, WordCounter],
   templateUrl: './editor.html',
 })
 export class Editor {
   private readonly store = inject(CvStore);
   protected readonly form = form(this.store.draft);
+  protected readonly seccionLabels = seccionLabels;
   protected readonly skillTarget = SKILL_TARGET;
   protected readonly skillSections = [
     { field: this.form.habilidadesTecnicas, title: 'Habilidades técnicas', placeholder: 'Escribe una habilidad por viñeta' },
@@ -82,6 +85,10 @@ export class Editor {
 
   protected remove(key: RowKey, index: number): void {
     this.store.draft.update(cv => ({ ...cv, [key]: cv[key].filter((_, i) => i !== index) }));
+  }
+
+  protected reorder(key: RowKey | 'ordenSecciones', { from, to }: { from: number; to: number }): void {
+    this.store.draft.update(cv => ({ ...cv, [key]: reorderedItems<CvModel[typeof key][number]>(cv[key], from, to) }));
   }
 
   protected removePhoto(): void {

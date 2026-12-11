@@ -21,11 +21,34 @@ export const plantillaLabels: Record<Plantilla, string> = {
 };
 export const SKILL_TARGET = 8;
 
+export const seccionLabels = {
+  perfil: 'Perfil profesional',
+  objetivo: 'Objetivo profesional',
+  habilidades: 'Habilidades técnicas',
+  aptitudes: 'Aptitudes profesionales',
+  experiencia: 'Experiencia laboral',
+  formacion: 'Formación académica',
+  cursos: 'Cursos y certificaciones',
+  idiomas: 'Idiomas',
+  adicional: 'Información adicional',
+  referencias: 'Referencias',
+} as const;
+export type SeccionId = keyof typeof seccionLabels;
+const ordenPredeterminado = Object.keys(seccionLabels) as SeccionId[];
+
+function parseOrdenSecciones(value: unknown): SeccionId[] {
+  const valid = Array.isArray(value)
+    ? value.filter((id): id is SeccionId => typeof id === 'string' && Object.hasOwn(seccionLabels, id))
+    : [];
+  return [...new Set([...valid, ...ordenPredeterminado])];
+}
+
 export const richFields = [
   'perfil', 'objetivo', 'experiencias[].resumen', 'habilidadesTecnicas', 'aptitudes', 'adicional.contenido',
 ] as const;
 
 export interface CvModel {
+  ordenSecciones: SeccionId[];
   personal: { nombre: string; cargo: string; email: string; telefono: string; ubicacion: string; linkedin: string; foto: string };
   perfil: string;
   objetivo: string;
@@ -49,6 +72,7 @@ export type Referencia = typeof referenciaVacia;
 
 export function createEmptyCv(): CvModel {
   return {
+    ordenSecciones: [...ordenPredeterminado],
     personal: { nombre: '', cargo: '', email: '', telefono: '', ubicacion: '', linkedin: '', foto: '' },
     perfil: '', objetivo: '', habilidadesTecnicas: '', aptitudes: '',
     experiencias: [], formacion: [], cursos: [], referencias: [], idiomas: [],
@@ -108,6 +132,7 @@ export function parseCv(value: unknown): CvModel {
     : array(data['referencias']).map(value => row(referenciaVacia, value));
   return {
     personal, plantilla, colorPrincipal: normalizeAccent(data['colorPrincipal']),
+    ordenSecciones: parseOrdenSecciones(data['ordenSecciones']),
     perfil: rich(data['perfil']), objetivo: rich(data['objetivo']),
     habilidadesTecnicas: skillList(data['habilidadesTecnicas']), aptitudes: skillList(data['aptitudes']),
     experiencias: array(data['experiencias']).map(value => {

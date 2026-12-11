@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component } from '@angular/core';
+import { SeccionId } from '../../core/models/cv.model';
 import { CvSection } from './cv-section';
 import { ModernLayout } from './modern-layout';
 
@@ -10,5 +11,5 @@ import { ModernLayout } from './modern-layout';
   styleUrls: ['./modern-layout.scss', './lateral.scss'],
 })
 export class Lateral extends ModernLayout {
-  protected override readonly sidebar = true;
+  protected override readonly sidebarIds: readonly SeccionId[] = ['habilidades', 'aptitudes', 'idiomas', 'cursos'];
 }

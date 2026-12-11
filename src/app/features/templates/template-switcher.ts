@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, Type } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { Plantilla, plantillaLabels, plantillas } from '../../core/models/cv.model';
 import { CvStore } from '../../core/services/cv-store.service';
@@ -24,7 +24,7 @@ const components = {
   compacta: Compacta,
 } satisfies Record<Plantilla, unknown>;
 
-export const templateRegistry = plantillas.map(id => ({ id, label: plantillaLabels[id], component: components[id] }));
+export const templateRegistry = plantillas.map(id => ({ id, label: plantillaLabels[id], component: components[id] as Type<unknown> }));
 
 @Component({
   selector: 'app-template-switcher',

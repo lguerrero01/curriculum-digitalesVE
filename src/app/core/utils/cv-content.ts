@@ -1,4 +1,4 @@
-import { CvModel } from '../models/cv.model';
+import { CvModel, SeccionId, seccionLabels } from '../models/cv.model';
 import { escapeText, isRichEmpty, richEntries } from './rich-text';
 import { nonempty } from './text';
 
@@ -23,6 +23,7 @@ export function cvContent(cv: CvModel) {
     empresa: item.titulo.trim(), cargo: item.institucion.trim(), fechas: item.fechas.trim(), resumen: '',
   })).filter(item => Object.values(item).some(Boolean));
   return {
+    ordenSecciones: cv.ordenSecciones,
     nombre: personal.nombre.trim(), cargo: personal.cargo.trim(), foto: personal.foto,
     linkedin, contactoSinLinkedin,
     contacto: linkedin ? [...contactoSinLinkedin, linkedin] : contactoSinLinkedin,
@@ -39,7 +40,7 @@ export function cvContent(cv: CvModel) {
     habilidades: skillEntries(cv.habilidadesTecnicas),
     aptitudes: skillEntries(cv.aptitudes),
     idiomas: plainEntries(cv.idiomas),
-    adicionalTitulo: cv.adicional.titulo.trim() || 'Información adicional',
+    adicionalTitulo: cv.adicional.titulo.trim() || seccionLabels.adicional,
     adicional,
     adicionalVisible: Boolean(cv.adicional.titulo.trim()) || Boolean(adicional),
     referencias: plainEntries(cv.referencias.map(item => {
@@ -52,8 +53,7 @@ export function cvContent(cv: CvModel) {
 
 export type CvContent = ReturnType<typeof cvContent>;
 export interface AtsSection {
-  id: 'perfil' | 'objetivo' | 'habilidades' | 'aptitudes' | 'experiencias' | 'formacion'
-    | 'cursos' | 'idiomas' | 'adicional' | 'referencias';
+  id: SeccionId;
   heading: string;
   entries?: string[];
   jobs?: CvContent['experiencias'];
@@ -66,16 +66,21 @@ export function sectionVisible(section: Pick<AtsSection, 'visible' | 'entries' |
 }
 
 export function atsSections(cv: CvContent): AtsSection[] {
-  return [
-    { id: 'perfil', heading: 'Perfil profesional', entries: cv.perfil ? [cv.perfil] : [], bullets: false },
-    { id: 'objetivo', heading: 'Objetivo profesional', entries: cv.objetivo ? [cv.objetivo] : [], bullets: false },
-    { id: 'habilidades', heading: 'Habilidades técnicas', entries: cv.habilidades, bullets: true },
-    { id: 'aptitudes', heading: 'Aptitudes profesionales', entries: cv.aptitudes, bullets: true },
-    { id: 'experiencias', heading: 'Experiencia laboral', jobs: cv.experiencias, bullets: false },
-    { id: 'formacion', heading: 'Formación académica', entries: cv.formacion, bullets: true },
-    { id: 'cursos', heading: 'Cursos y certificaciones', entries: cv.cursos, bullets: true },
-    { id: 'idiomas', heading: 'Idiomas', entries: cv.idiomas, bullets: true },
-    { id: 'adicional', heading: cv.adicionalTitulo, entries: cv.adicional ? [cv.adicional] : [], bullets: false, visible: cv.adicionalVisible },
-    { id: 'referencias', heading: 'Referencias', entries: cv.referencias, bullets: false },
-  ];
+  const sections: Record<SeccionId, Omit<AtsSection, 'id' | 'heading'> & { heading?: string }> = {
+    perfil: { entries: cv.perfil ? [cv.perfil] : [], bullets: false },
+    objetivo: { entries: cv.objetivo ? [cv.objetivo] : [], bullets: false },
+    habilidades: { entries: cv.habilidades, bullets: true },
+    aptitudes: { entries: cv.aptitudes, bullets: true },
+    experiencia: { jobs: cv.experiencias, bullets: false },
+    formacion: { entries: cv.formacion, bullets: true },
+    cursos: { entries: cv.cursos, bullets: true },
+    idiomas: { entries: cv.idiomas, bullets: true },
+    adicional: { heading: cv.adicionalTitulo, entries: cv.adicional ? [cv.adicional] : [], bullets: false, visible: cv.adicionalVisible },
+    referencias: { entries: cv.referencias, bullets: false },
+  };
+  return cv.ordenSecciones.map(id => ({ id, heading: seccionLabels[id], ...sections[id] }));
+}
+
+export function seccionesDe(sections: readonly AtsSection[], ids: readonly SeccionId[], exclude = false): AtsSection[] {
+  return sections.filter(section => ids.includes(section.id) !== exclude);
 }

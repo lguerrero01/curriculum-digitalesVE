@@ -1,6 +1,9 @@
-import { Component, input } from '@angular/core';
-import { CvContent } from '../../core/utils/cv-content';
+import { Component, computed, input } from '@angular/core';
+import { SeccionId } from '../../core/models/cv.model';
+import { atsSections, CvContent, seccionesDe } from '../../core/utils/cv-content';
 import { CvSection } from './cv-section';
+
+const sidebarIds: readonly SeccionId[] = ['formacion', 'cursos', 'habilidades', 'aptitudes', 'idiomas'];
 
 @Component({
   selector: 'app-ejecutiva',
@@ -11,20 +14,16 @@ import { CvSection } from './cv-section';
       <aside>
         @if (cv.foto) { <div class="photo-wrap"><img [src]="cv.foto" alt="Fotografía profesional"></div> }
         @for (contact of cv.contacto; track $index) { <p class="contact">{{ contact }}</p> }
-        <app-cv-section heading="Formación académica" [entries]="cv.formacion" bullets />
-        <app-cv-section heading="Cursos realizados" [entries]="cv.cursos" bullets />
-        <app-cv-section heading="Habilidades" [entries]="cv.habilidades" bullets />
-        <app-cv-section heading="Aptitudes" [entries]="cv.aptitudes" bullets />
-        <app-cv-section heading="Idiomas" [entries]="cv.idiomas" bullets />
+        @for (section of sidebarSections(); track section.id) {
+          <app-cv-section [section]="section" />
+        }
       </aside>
       <div class="main">
         @if (cv.nombre) { <h1>{{ cv.nombre }}</h1> }
         @if (cv.cargo) { <p class="headline">{{ cv.cargo }}</p> }
-        <app-cv-section class="profile" [entries]="cv.perfil ? [cv.perfil] : []" />
-        <app-cv-section heading="Experiencia laboral" [jobs]="cv.experiencias" />
-        <app-cv-section heading="Objetivo profesional" [entries]="cv.objetivo ? [cv.objetivo] : []" />
-        <app-cv-section [heading]="cv.adicionalTitulo" [entries]="cv.adicional ? [cv.adicional] : []" [visible]="cv.adicionalVisible" />
-        <app-cv-section heading="Referencias" [entries]="cv.referencias" bullets />
+        @for (section of mainSections(); track section.id) {
+          <app-cv-section [class.profile]="section.id === 'perfil'" [section]="section" />
+        }
       </div>
     </article>
   `,
@@ -32,4 +31,16 @@ import { CvSection } from './cv-section';
 })
 export class Ejecutiva {
   readonly content = input.required<CvContent>();
+  private readonly sections = computed(() => atsSections(this.content()).map(section => {
+    switch (section.id) {
+      case 'perfil': return { ...section, heading: '' };
+      case 'cursos': return { ...section, heading: 'Cursos realizados' };
+      case 'habilidades': return { ...section, heading: 'Habilidades' };
+      case 'aptitudes': return { ...section, heading: 'Aptitudes' };
+      case 'referencias': return { ...section, bullets: true };
+      default: return section;
+    }
+  }));
+  protected readonly sidebarSections = computed(() => seccionesDe(this.sections(), sidebarIds));
+  protected readonly mainSections = computed(() => seccionesDe(this.sections(), sidebarIds, true));
 }

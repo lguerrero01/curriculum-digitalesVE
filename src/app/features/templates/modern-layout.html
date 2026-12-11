@@ -50,8 +50,6 @@
 <ng-template #sections let-items>
   @for (item of items; track item.id) {
     @let section = renderSection(item);
-    <app-cv-section [heading]="section.heading" [entries]="section.entries ?? []"
-      [jobs]="section.jobs ?? []" [bullets]="section.bullets" [visible]="section.visible ?? false"
-      [tags]="hasTags(section)" [timeline]="timeline" />
+    <app-cv-section [section]="section" [tags]="hasTags(section)" [timeline]="timeline" />
   }
 </ng-template>

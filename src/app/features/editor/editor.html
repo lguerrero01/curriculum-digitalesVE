@@ -18,6 +18,20 @@
       @if (photoError()) { <p class="error wide" role="alert">{{ photoError() }}</p> }
     </div>
   </details>
+  <details>
+    <summary>Orden de secciones</summary>
+    @let orden = form().value().ordenSecciones;
+    <ol class="section-content stack section-order" [appReorderList]="orden.length"
+      (reordered)="reorder('ordenSecciones', $event)">
+      @for (id of orden; track id; let i = $index) {
+        @let label = seccionLabels[id];
+        <li cdkDrag [cdkDragData]="label" class="section-order-item">
+          <span>{{ label }}</span>
+          <app-reorder-controls [index]="i" [label]="label" />
+        </li>
+      }
+    </ol>
+  </details>
   <details open>
     <summary>Perfil y objetivo</summary>
     <div class="section-content stack">
@@ -39,10 +53,13 @@
     <details>
       <summary>{{ section.title }}</summary>
       <div class="section-content stack">
+        <div class="stack" [appReorderList]="form[section.key].length" (reordered)="reorder(section.key, $event)">
         @for (entry of form[section.key]; track entry; let i = $index) {
           @let row = rowFields(entry);
-          <fieldset class="field-grid">
-            <legend>{{ section.legend }} {{ i + 1 }}</legend>
+          @let label = section.legend + ' ' + (i + 1);
+          <fieldset class="field-grid" cdkDrag [cdkDragData]="label">
+            <legend>{{ label }}</legend>
+            <app-reorder-controls class="wide" [index]="i" [label]="label" />
             @for (field of section.fields; track field.name) {
               @if (row[field.name]; as control) {
                 <label>{{ field.label }}<input [type]="field.type ?? 'text'" [formField]="control"></label>
@@ -55,6 +72,7 @@
             <button type="button" (click)="remove(section.key, i)">Quitar {{ section.legend.toLowerCase() }} {{ i + 1 }}</button>
           </fieldset>
         }
+        </div>
         <button type="button" (click)="add(section.key)">Añadir {{ section.legend.toLowerCase() }}</button>
       </div>
     </details>

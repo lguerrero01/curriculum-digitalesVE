@@ -14,6 +14,7 @@ export class AtsPromptService {
       `Devuelve únicamente un objeto JSON válido con las mismas claves, tipos y estructura que los datos de entrada. No uses Markdown. Conserva los hechos y datos de contacto sin inventar información. Deja vacío lo que no puedas inferir de los datos. Devuelve habilidadesTecnicas y aptitudes como cadenas HTML, cada una con una lista <ul> de exactamente ${SKILL_TARGET} elementos <li>. Usa <li></li> para las entradas sin datos. Deja personal.foto como cadena vacía.`,
       `Los campos ${htmlFields} pueden contener texto o HTML. Si devuelves HTML en esos campos, usa únicamente las etiquetas <p>, <br>, <strong>, <em>, <u>, <ul> y <li>, sin atributos.`,
       'Las referencias son datos de contacto. Conserva la lista referencias completa, en el mismo orden y con todos sus campos sin modificar.',
+      'Conserva ordenSecciones exactamente como se recibió y mantén el orden de los ítems en todas las listas del currículum.',
       'DATOS DEL CURRÍCULUM',
       JSON.stringify(data, null, 2),
     ].join('\n\n');
@@ -25,7 +26,7 @@ export class AtsPromptService {
     const cv = parseCvJson(json, current);
     return {
       ...cv, personal: { ...cv.personal, foto: current.personal.foto },
-      plantilla: current.plantilla, colorPrincipal: current.colorPrincipal,
+      plantilla: current.plantilla, colorPrincipal: current.colorPrincipal, ordenSecciones: current.ordenSecciones,
     };
   }
 }
