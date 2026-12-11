@@ -25,7 +25,8 @@
             "inlineStyleLanguage": "scss",
             "allowedCommonJsDependencies": [
               "quill-delta",
-              "file-saver"
+              "file-saver",
+              "cropperjs"
             ],
             "assets": [
               {
