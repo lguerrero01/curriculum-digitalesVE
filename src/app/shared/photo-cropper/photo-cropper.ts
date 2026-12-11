@@ -1,6 +1,6 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, input, output, signal, viewChild, ViewEncapsulation } from '@angular/core';
 import type Cropper from 'cropperjs';
-import { FotoForma } from '../../core/models/cv.model';
+import { FotoForma, imageDataUrl } from '../../core/models/cv.model';
 
 @Component({
   selector: 'app-photo-cropper',
@@ -8,7 +8,7 @@ import { FotoForma } from '../../core/models/cv.model';
   styleUrls: ['../../../../node_modules/cropperjs/dist/cropper.min.css', './photo-cropper.scss'],
   template: `
     <dialog #dialog class="photo-cropper" aria-labelledby="photo-cropper-title" (cancel)="$event.preventDefault(); cancel()">
-      <h2 id="photo-cropper-title">Recortar fotografía</h2>
+      <h2 class="dialog-heading" id="photo-cropper-title">Recortar fotografía</h2>
       <div class="crop-surface" [class.circular]="shape() === 'circulo'" [attr.aria-busy]="!ready()">
         <img #image alt="Fotografía para recortar">
       </div>
@@ -63,6 +63,20 @@ export class PhotoCropper {
     image.src = objectUrl ?? String(source);
     try {
       await image.decode();
+      if (this.destroyRef.destroyed) return;
+      const { naturalWidth, naturalHeight } = image;
+      const scale = 2000 / Math.max(naturalWidth, naturalHeight);
+      if (scale < 1) {
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(naturalHeight * scale));
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Canvas is unavailable');
+        context.imageSmoothingQuality = 'high';
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        image.src = canvas.toDataURL();
+        await image.decode();
+      }
     } catch {
       this.fail('Este formato no es compatible; exporta la foto como JPG o PNG');
       return;
@@ -74,6 +88,7 @@ export class PhotoCropper {
       this.cropper = new Cropper(image, {
         aspectRatio: this.aspectRatio(),
         viewMode: 1,
+        checkOrientation: false,
         dragMode: 'move',
         ready: () => this.ready.set(true),
       });
@@ -106,7 +121,7 @@ export class PhotoCropper {
       const foto = this.cropper?.getCroppedCanvas({
         maxHeight: 600, maxWidth: 600, fillColor: '#fff', imageSmoothingQuality: 'high',
       })?.toDataURL('image/jpeg', .85);
-      if (foto && /^data:image\/jpeg;base64,[A-Za-z0-9+/]/.test(foto)) {
+      if (foto && imageDataUrl.test(foto)) {
         this.dialog().nativeElement.close();
         this.applied.emit({ foto, fotoForma: this.shape() });
         return;

@@ -1,11 +1,13 @@
 @let cv = content();
-@let showSidebar = sidebar;
-@let hasSidebar = showSidebar && (cv.foto || cv.contacto.length || sidebarSections().length);
+@let showSidebar = spec().zonas.sidebar.length > 0;
+@let headerPhoto = spec().photoSlot === 'header' && cv.foto;
+@let sidebarPhoto = spec().photoSlot === 'sidebar' && cv.foto;
+@let hasSidebar = showSidebar && (sidebarPhoto || cv.contacto.length || sections().sidebar.length);
 <article class="cv page" [class.has-sidebar]="hasSidebar">
   <div class="main">
-    @if (cv.nombre || cv.cargo || (!showSidebar && cv.contacto.length) || (timeline && cv.foto)) {
+    @if (cv.nombre || cv.cargo || (!showSidebar && cv.contacto.length) || headerPhoto) {
       <header>
-        @if (timeline && cv.foto) {
+        @if (headerPhoto) {
           <img class="photo" [src]="cv.foto" alt="Fotografía profesional">
         }
         @if (cv.nombre || cv.cargo) {
@@ -20,26 +22,25 @@
       </header>
     }
     <div class="sections">
-      <ng-container [ngTemplateOutlet]="sections" [ngTemplateOutletContext]="{ $implicit: mainSections() }" />
+      <ng-container [ngTemplateOutlet]="sectionList" [ngTemplateOutletContext]="{ $implicit: sections().main }" />
     </div>
   </div>
   @if (hasSidebar) {
     <aside>
-      @if (cv.foto) { <img class="photo" [src]="cv.foto" alt="Fotografía profesional"> }
+      @if (sidebarPhoto) { <img class="photo" [src]="cv.foto" alt="Fotografía profesional"> }
       @if (cv.contacto.length) { <ng-container [ngTemplateOutlet]="contact" /> }
-      <ng-container [ngTemplateOutlet]="sections" [ngTemplateOutletContext]="{ $implicit: sidebarSections() }" />
+      <ng-container [ngTemplateOutlet]="sectionList" [ngTemplateOutletContext]="{ $implicit: sections().sidebar }" />
     </aside>
   }
 </article>
 
 <ng-template #contact>
   <app-contact-list class="contact" [items]="cv.contacto" [showIcons]="cv.mostrarIconos"
-    [layout]="contactLayout" separator=" · " />
+    [layout]="contactLayout()" separator=" · " />
 </ng-template>
 
-<ng-template #sections let-items>
+<ng-template #sectionList let-items>
   @for (item of items; track item.id) {
-    @let section = renderSection(item);
-    <app-cv-section [section]="section" [tags]="hasTags(section)" [timeline]="timeline" />
+    <app-cv-section [section]="item" [skills]="item.skills" [jobsDisplay]="spec().jobsDisplay" />
   }
 </ng-template>

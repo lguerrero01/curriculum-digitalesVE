@@ -1,3 +1,4 @@
+import { computed } from '@angular/core';
 import { CvModel, SeccionId, seccionLabels } from '../models/cv.model';
 import { escapeText, isRichEmpty, richEntries } from './rich-text';
 import { nonempty } from './text';
@@ -49,48 +50,74 @@ function datosContacto(personal: CvModel['personal']): Contacto[] {
   });
 }
 
-export function cvContent(cv: CvModel) {
-  const personal = cv.personal;
-  const adicional = rich(cv.adicional.contenido);
-  const formacion = cv.formacion.map(item => ({
+export function cvContent(model: () => CvModel) {
+  const field = <K extends keyof CvModel>(key: K) => computed(() => model()[key]);
+  const personal = field('personal');
+  const contacto = computed(() => datosContacto(personal()));
+  const perfil = field('perfil');
+  const objetivo = field('objetivo');
+  const perfilRich = computed(() => rich(perfil()));
+  const objetivoRich = computed(() => rich(objetivo()));
+  const trabajos = field('experiencias');
+  const experiencias = computed(() => trabajos().map(job => ({
+    empresa: job.empresa.trim(),
+    cargo: nonempty([job.cargo, job.ubicacion]).join(' | '),
+    fechas: job.fechas.trim(),
+    resumen: rich(job.resumen),
+  })).filter(job => Object.values(job).some(Boolean)));
+  const estudios = field('formacion');
+  const formacion = computed(() => estudios().map(item => ({
     empresa: item.titulo.trim(), cargo: item.institucion.trim(), fechas: item.fechas.trim(), resumen: '',
-  })).filter(item => Object.values(item).some(Boolean));
-  return {
-    ordenSecciones: cv.ordenSecciones,
-    nombre: personal.nombre.trim(), cargo: personal.cargo.trim(), foto: personal.foto,
-    contacto: datosContacto(personal),
-    mostrarIconos: cv.mostrarIconos,
-    perfil: rich(cv.perfil), objetivo: rich(cv.objetivo),
-    experiencias: cv.experiencias.map(job => ({
-      empresa: job.empresa.trim(),
-      cargo: nonempty([job.cargo, job.ubicacion]).join(' | '),
-      fechas: job.fechas.trim(),
-      resumen: rich(job.resumen),
-    })).filter(job => Object.values(job).some(Boolean)),
-    formacion: plainEntries(formacion.map(item => nonempty([item.empresa, item.cargo, item.fechas]).join(' | '))),
-    formacionCronologica: formacion,
-    cursos: plainEntries(cv.cursos.map(item => nonempty([item.nombre, item.entidad, item.fecha]).join(' | '))),
-    habilidades: skillEntries(cv.habilidadesTecnicas),
-    aptitudes: skillEntries(cv.aptitudes),
-    idiomas: plainEntries(cv.idiomas),
-    adicionalTitulo: cv.adicional.titulo.trim() || seccionLabels.adicional,
-    adicional,
-    adicionalVisible: Boolean(cv.adicional.titulo.trim()) || Boolean(adicional),
-    referencias: plainEntries(cv.referencias.map(item => {
-      const detalle = nonempty([item.relacion, item.empresa]).join(', ');
-      const identidad = nonempty([item.nombre, detalle]).join(' — ');
-      return nonempty([identidad, item.telefono, item.email]).join(' | ');
-    })),
-  };
+  })).filter(item => Object.values(item).some(Boolean)));
+  const listaCursos = field('cursos');
+  const cursos = computed(() => plainEntries(listaCursos().map(item => nonempty([item.nombre, item.entidad, item.fecha]).join(' | '))));
+  const habilidadesTecnicas = field('habilidadesTecnicas');
+  const habilidades = computed(() => skillEntries(habilidadesTecnicas()));
+  const aptitudesProfesionales = field('aptitudes');
+  const aptitudes = computed(() => skillEntries(aptitudesProfesionales()));
+  const listaIdiomas = field('idiomas');
+  const idiomas = computed(() => plainEntries(listaIdiomas()));
+  const informacionAdicional = field('adicional');
+  const adicional = computed(() => {
+    const { titulo, contenido } = informacionAdicional();
+    const heading = titulo.trim();
+    const html = rich(contenido);
+    return {
+      adicionalTitulo: heading || seccionLabels.adicional,
+      adicional: html,
+      adicionalVisible: Boolean(heading || html),
+    };
+  });
+  const listaReferencias = field('referencias');
+  const referencias = computed(() => plainEntries(listaReferencias().map(item => {
+    const detalle = nonempty([item.relacion, item.empresa]).join(', ');
+    const identidad = nonempty([item.nombre, detalle]).join(' — ');
+    return nonempty([identidad, item.telefono, item.email]).join(' | ');
+  })));
+  const formacionEntries = computed(() => plainEntries(formacion().map(item =>
+    nonempty([item.empresa, item.cargo, item.fechas]).join(' | '))));
+
+  return computed(() => {
+    const { ordenSecciones, mostrarIconos } = model();
+    const { nombre, cargo, foto } = personal();
+    return {
+      ordenSecciones, nombre: nombre.trim(), cargo: cargo.trim(), foto, mostrarIconos,
+      contacto: contacto(), perfil: perfilRich(), objetivo: objetivoRich(), experiencias: experiencias(),
+      formacion: formacionEntries(), formacionJobs: formacion(), cursos: cursos(),
+      habilidades: habilidades(), aptitudes: aptitudes(), idiomas: idiomas(),
+      ...adicional(), referencias: referencias(),
+    };
+  });
 }
 
-export type CvContent = ReturnType<typeof cvContent>;
+export type CvContent = ReturnType<ReturnType<typeof cvContent>>;
 export interface AtsSection {
   id: SeccionId;
   heading: string;
   entries?: string[];
   jobs?: CvContent['experiencias'];
   bullets: boolean;
+  kind?: 'skills';
   visible?: boolean;
 }
 
@@ -102,18 +129,14 @@ export function atsSections(cv: CvContent): AtsSection[] {
   const sections: Record<SeccionId, Omit<AtsSection, 'id' | 'heading'> & { heading?: string }> = {
     perfil: { entries: cv.perfil ? [cv.perfil] : [], bullets: false },
     objetivo: { entries: cv.objetivo ? [cv.objetivo] : [], bullets: false },
-    habilidades: { entries: cv.habilidades, bullets: true },
-    aptitudes: { entries: cv.aptitudes, bullets: true },
+    habilidades: { entries: cv.habilidades, bullets: true, kind: 'skills' },
+    aptitudes: { entries: cv.aptitudes, bullets: true, kind: 'skills' },
     experiencia: { jobs: cv.experiencias, bullets: false },
-    formacion: { entries: cv.formacion, bullets: true },
+    formacion: { entries: cv.formacion, jobs: cv.formacionJobs, bullets: true },
     cursos: { entries: cv.cursos, bullets: true },
     idiomas: { entries: cv.idiomas, bullets: true },
     adicional: { heading: cv.adicionalTitulo, entries: cv.adicional ? [cv.adicional] : [], bullets: false, visible: cv.adicionalVisible },
     referencias: { entries: cv.referencias, bullets: false },
   };
   return cv.ordenSecciones.map(id => ({ id, heading: seccionLabels[id], ...sections[id] }));
-}
-
-export function seccionesDe(sections: readonly AtsSection[], ids: readonly SeccionId[], exclude = false): AtsSection[] {
-  return sections.filter(section => ids.includes(section.id) !== exclude);
 }

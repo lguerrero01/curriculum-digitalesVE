@@ -11,15 +11,15 @@
         </div>
       </header>
     }
-    @for (section of firstPage(); track section.id) {
-      <app-cv-section [class.summary]="section.id === 'perfil'" [section]="section" [columns]="section.id === 'habilidades' || section.id === 'aptitudes'" />
+    @for (section of sections().main; track section.id) {
+      <app-cv-section [class.summary]="section.id === 'perfil'" [section]="section" [skills]="section.skills" />
     }
   </article>
-  @if (showSecondPage()) {
+  @if (sections().continuation.length) {
     <article class="page page-continuation">
       <div>
-        @for (section of secondPage(); track section.id) {
-          <app-cv-section [class.objective]="section.id === 'objetivo'" [section]="section" [columns]="section.id === 'habilidades' || section.id === 'aptitudes'" />
+        @for (section of sections().continuation; track section.id) {
+          <app-cv-section [class.objective]="section.id === 'objetivo'" [section]="section" [skills]="section.skills" />
         }
       </div>
       @if (cv.nombre) { <div class="signature">{{ cv.nombre }}</div> }

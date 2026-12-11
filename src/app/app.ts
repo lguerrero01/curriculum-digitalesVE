@@ -1,17 +1,16 @@
-import { afterRenderEffect, Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SwUpdate } from '@angular/service-worker';
 import { EMPTY, filter, map } from 'rxjs';
-import { plantillasClasicas } from './core/models/cv.model';
-import { contrastWithWhite, normalizeAccent } from './core/utils/color';
+import { contrastWithWhite } from './core/utils/color';
 import { CvStore } from './core/services/cv-store.service';
 import { ExportService } from './core/services/export.service';
 import { InstallService } from './core/services/install.service';
 import { AiModal } from './features/ai-modal/ai-modal';
 import { Editor } from './features/editor/editor';
-import { templateRegistry, TemplateSwitcher } from './features/templates/template-switcher';
-
-const letterWidthPx = 816;
+import { TemplateSwitcher } from './features/templates/template-switcher';
+import { templateRegistry } from './features/templates/template-registry';
+import { letterWidthPx } from './core/utils/page-size';
 
 @Component({
   selector: 'app-root',
@@ -29,8 +28,8 @@ export class App {
     { initialValue: false },
   );
   protected readonly templateGroups = [
-    { label: 'Clásicas', templates: templateRegistry.slice(0, plantillasClasicas.length) },
-    { label: 'Modernas', templates: templateRegistry.slice(plantillasClasicas.length) },
+    { label: 'Clásicas', templates: Object.values(templateRegistry).filter(item => item.grupo === 'clasicas') },
+    { label: 'Modernas', templates: Object.values(templateRegistry).filter(item => item.grupo === 'modernas') },
   ];
   protected readonly accentSamples = [
     { label: 'Azul', hex: '#2563EB' },
@@ -42,9 +41,8 @@ export class App {
     { label: 'Gris grafito', hex: '#374151' },
     { label: 'Negro', hex: '#000000' },
   ];
-  private readonly templateAccent = signal('#075487');
-  private readonly customAccent = computed(() => this.store.cv().colorPrincipal);
-  protected readonly accent = computed(() => this.customAccent() || this.templateAccent());
+  protected readonly spec = computed(() => templateRegistry[this.store.plantilla()]);
+  protected readonly accent = computed(() => this.store.cv().colorPrincipal || this.spec().accentDefault);
   protected readonly lowContrast = computed(() => contrastWithWhite(this.accent()) < 4.5);
   protected readonly tab = signal<'editor' | 'preview'>('editor');
   protected readonly scale = signal(1);
@@ -54,15 +52,6 @@ export class App {
   private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
 
   constructor() {
-    afterRenderEffect({
-      read: () => {
-        this.store.plantilla();
-        if (this.customAccent()) return;
-        const cv = this.frame().nativeElement.querySelector('.cv');
-        const accent = cv && normalizeAccent(getComputedStyle(cv).getPropertyValue('--accent').trim());
-        if (accent) this.templateAccent.set(accent);
-      },
-    });
     effect(cleanup => {
       const frame = this.frame().nativeElement;
       const observer = new ResizeObserver(([entry]) => {
@@ -122,7 +111,11 @@ export class App {
     }
   }
 
-  protected print(): void {
+  protected async print(): Promise<void> {
+    if (document.readyState !== 'complete') {
+      await new Promise<void>(resolve => window.addEventListener('load', () => resolve(), { once: true }));
+    }
+    await document.fonts.ready;
     window.print();
   }
 
@@ -130,7 +123,7 @@ export class App {
     this.error.set('');
     this.exporting.set(true);
     try {
-      await this.exporter.word(this.store.cv());
+      await this.exporter.word(this.store.cv(), this.accent());
     } catch {
       this.error.set('No se pudo descargar el documento Word.');
     } finally {

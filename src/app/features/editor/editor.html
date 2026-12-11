@@ -72,6 +72,8 @@
           @let row = rowFields(entry);
           @let label = section.legend + ' ' + (i + 1);
           <fieldset class="field-grid" cdkDrag [cdkDragData]="label">
+            <div *cdkDragPreview class="row-drag-title">{{ label }}</div>
+            <div *cdkDragPlaceholder class="row-drag-title">{{ label }}</div>
             <legend>{{ label }}</legend>
             <app-reorder-controls class="wide" [index]="i" [label]="label" />
             @for (field of section.fields; track field.name) {

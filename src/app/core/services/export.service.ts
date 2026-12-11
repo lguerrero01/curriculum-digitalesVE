@@ -11,12 +11,12 @@ export class ExportService {
     saveAs(blob, this.fileName(name) + '.json');
   }
 
-  async word(model: CvModel): Promise<void> {
+  async word(model: CvModel, accent: string): Promise<void> {
     const [docx, { default: saveAs }] = await Promise.all([
       import('docx'), import('file-saver'),
     ]);
     const { Document, HeadingLevel, Packer, Paragraph } = docx;
-    const cv = cvContent(model);
+    const cv = cvContent(() => model)();
     const children: InstanceType<typeof Paragraph>[] = [];
     const add = (text: string, heading?: typeof HeadingLevel[keyof typeof HeadingLevel]) => {
       if (text) children.push(new Paragraph({ text, heading, spacing: { after: 100 } }));
@@ -28,6 +28,7 @@ export class ExportService {
       if (!sectionVisible(section)) continue;
       add(section.heading, HeadingLevel.HEADING_2);
       for (const entry of section.entries ?? []) children.push(...richToWord(entry, docx, section.bullets));
+      if (section.id === 'formacion') continue;
       for (const job of section.jobs ?? []) {
         add(nonempty([job.empresa, job.cargo]).join(' | '), HeadingLevel.HEADING_3);
         add(job.fechas);
@@ -37,7 +38,7 @@ export class ExportService {
     const document = new Document({
       styles: { default: {
         document: { run: { font: 'Arial', size: 22 } },
-        heading2: { run: { color: (model.colorPrincipal || '#075487').slice(1) } },
+        heading2: { run: { color: accent.slice(1) } },
       } },
       sections: [{ children, properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 720, right: 720, bottom: 720, left: 720 } } } }],
     });

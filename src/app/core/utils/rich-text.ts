@@ -32,7 +32,7 @@ export function sanitizeRich(html: string): string {
   }
 
   const content = Array.from(richFragment(html).childNodes, serialize).join('');
-  if (isRichEmpty(content)) return '';
+  if (!content.trim() || isRichEmpty(content)) return '';
   return markup.test(content) ? content : '<p>' + content + '</p>';
 }
 

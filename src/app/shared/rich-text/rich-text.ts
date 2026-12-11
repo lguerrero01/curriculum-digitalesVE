@@ -1,5 +1,5 @@
 import {
-  Component, DestroyRef, effect, ElementRef, inject, input, model, output,
+  Component, computed, DestroyRef, effect, ElementRef, inject, input, model, output,
   signal, ViewEncapsulation, viewChild,
 } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
@@ -50,9 +50,7 @@ export class RichText implements FormValueControl<string> {
 
   protected readonly quill = signal<Quill | null>(null);
   protected readonly loadError = signal(false);
-  protected empty(): boolean {
-    return Boolean(this.placeholder()) && isRichEmpty(this.value());
-  }
+  protected readonly empty = computed(() => Boolean(this.placeholder()) && isRichEmpty(this.value()));
   private readonly preview = viewChild<ElementRef<HTMLElement>>('preview');
   private initializing?: Promise<void>;
   private pointer?: { x: number; y: number };
@@ -170,7 +168,7 @@ export class RichText implements FormValueControl<string> {
       editor.root.setAttribute('aria-multiline', 'true');
       editor.on('text-change', (_delta, _previous, source) => {
         if (source !== 'user') return;
-        this.editorValue = sanitizeRich(editor.getSemanticHTML());
+        this.editorValue = editor.getLength() <= 1 ? '' : sanitizeRich(editor.getSemanticHTML());
         this.value.set(this.editorValue);
       });
       this.updateAccessibility(editor);

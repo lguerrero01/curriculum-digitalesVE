@@ -1,7 +1,9 @@
 import { Component, computed, input } from '@angular/core';
-import { atsSections, CvContent } from '../../core/utils/cv-content';
+import { CvContent } from '../../core/utils/cv-content';
 import { ContactList } from '../../shared/contact-list/contact-list';
 import { CvSection } from './cv-section';
+import { layoutSections } from './layout-sections';
+import type { TemplateSpec } from './template-registry';
 
 @Component({
   selector: 'app-ats',
@@ -15,7 +17,7 @@ import { CvSection } from './cv-section';
         <app-contact-list class="contact" [items]="cv.contacto" [showIcons]="false" separator=" | " />
       }
       @for (section of sections(); track section.id) {
-        <app-cv-section [section]="section" [columns]="section.id === 'habilidades' || section.id === 'aptitudes'" />
+        <app-cv-section [section]="section" [skills]="section.skills" />
       }
     </article>
   `,
@@ -23,5 +25,6 @@ import { CvSection } from './cv-section';
 })
 export class Ats {
   readonly content = input.required<CvContent>();
-  protected readonly sections = computed(() => atsSections(this.content()));
+  readonly spec = input.required<TemplateSpec>();
+  protected readonly sections = computed(() => layoutSections(this.content(), this.spec()).main);
 }

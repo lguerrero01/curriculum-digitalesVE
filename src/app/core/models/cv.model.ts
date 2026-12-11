@@ -3,22 +3,9 @@ import { lines } from '../utils/text';
 
 import { normalizeAccent } from '../utils/color';
 
-export const plantillasClasicas = ['ejecutiva', 'harvard', 'harvard-sin-foto', 'ats'] as const;
-export const plantillasModernas = ['moderna', 'lateral', 'timeline', 'elegante', 'compacta'] as const;
-export const plantillas = [...plantillasClasicas, ...plantillasModernas] as const;
+export const plantillas = ['ejecutiva', 'harvard', 'harvard-sin-foto', 'ats', 'moderna', 'lateral', 'timeline', 'elegante', 'compacta'] as const;
 export type Plantilla = typeof plantillas[number];
 
-export const plantillaLabels: Record<Plantilla, string> = {
-  ejecutiva: 'Ejecutiva',
-  harvard: 'Harvard con foto',
-  'harvard-sin-foto': 'Harvard sin foto',
-  ats: 'Modo ATS Estricto (1 columna)',
-  moderna: 'Moderna Minimal',
-  lateral: 'Lateral Clara',
-  timeline: 'Trayectoria',
-  elegante: 'Elegante Serif',
-  compacta: 'Compacta Tech',
-};
 export const SKILL_TARGET = 8;
 
 export const seccionLabels = {

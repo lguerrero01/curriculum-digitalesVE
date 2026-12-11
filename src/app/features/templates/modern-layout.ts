@@ -1,26 +1,26 @@
-import { computed, Directive, input } from '@angular/core';
-import { SeccionId } from '../../core/models/cv.model';
-import { AtsSection, atsSections, CvContent, seccionesDe, sectionVisible } from '../../core/utils/cv-content';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, input } from '@angular/core';
+import { CvContent } from '../../core/utils/cv-content';
+import { ContactList } from '../../shared/contact-list/contact-list';
+import { CvSection } from './cv-section';
+import { layoutSections } from './layout-sections';
+import type { ModernVariant, TemplateSpec } from './template-registry';
 
-@Directive()
-export abstract class ModernLayout {
+@Component({
+  selector: 'app-modern-layout',
+  imports: [CvSection, NgTemplateOutlet, ContactList],
+  host: { '[class]': 'variant()' },
+  templateUrl: './modern-layout.html',
+  styleUrls: [
+    './modern-layout.scss', './moderna.scss', './lateral.scss',
+    './timeline.scss', './elegante.scss', './compacta.scss',
+  ],
+})
+export class ModernLayout {
   readonly content = input.required<CvContent>();
-  protected readonly sidebarIds: readonly SeccionId[] = [];
-  protected get sidebar(): boolean { return this.sidebarIds.length > 0; }
-  protected readonly timeline: boolean = false;
-  protected readonly contactLayout: 'inline' | 'column' = 'inline';
+  readonly spec = input.required<TemplateSpec>();
+  readonly variant = input.required<ModernVariant>();
+  readonly contactLayout = input<'inline' | 'column'>('inline');
 
-  private readonly sections = computed(() => atsSections(this.content()).filter(sectionVisible));
-  protected readonly mainSections = computed(() => seccionesDe(this.sections(), this.sidebarIds, true));
-  protected readonly sidebarSections = computed(() => seccionesDe(this.sections(), this.sidebarIds));
-
-  protected renderSection(section: AtsSection): AtsSection {
-    return this.timeline && section.id === 'formacion'
-      ? { ...section, entries: [], jobs: this.content().formacionCronologica }
-      : section;
-  }
-
-  protected hasTags(section: AtsSection): boolean {
-    return section.id === 'habilidades' || section.id === 'aptitudes';
-  }
+  protected readonly sections = computed(() => layoutSections(this.content(), this.spec()));
 }

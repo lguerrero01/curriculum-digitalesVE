@@ -99,7 +99,7 @@
       </div>
       <div class="preview-frame" #frame>
         <div class="preview-document" [style.--scale]="scale()">
-          <app-template-switcher />
+          <app-template-switcher [spec]="spec()" [accent]="accent()" />
         </div>
       </div>
     </section>

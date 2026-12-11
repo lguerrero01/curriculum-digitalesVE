@@ -1,4 +1,4 @@
-.cv { --accent: var(--cv-accent, #075487); display: grid; grid-template-columns: minmax(0, 34%) minmax(0, 1fr); color: #252525; font: 14px Arial, sans-serif; }
+.cv { --accent: var(--cv-accent); display: grid; grid-template-columns: minmax(0, 34%) minmax(0, 1fr); color: #252525; font: 14px Arial, sans-serif; }
 aside {
   min-height: var(--page-content-height);
   background: var(--accent);
@@ -16,7 +16,7 @@ aside {
   --entry-margin: 0;
 }
 .photo-wrap { display: flex; justify-content: center; margin-bottom: .2in; }
-img { width: 1.5in; height: 1.85in; border: 3px solid white; object-fit: cover; border-radius: var(--photo-radius, 0); background: #dce4e9; }
+.photo { width: 1.5in; height: var(--photo-height, 1.85in); border: 3px solid white; object-fit: cover; border-radius: var(--photo-radius, 0); background: #dce4e9; }
 .contact { --contact-gap: .14in; font-size: 10pt; font-weight: bold; line-height: 1.35; margin: 0 0 .14in; }
 .main {
   padding-inline-start: .18in;
@@ -38,5 +38,3 @@ img { width: 1.5in; height: 1.85in; border: 3px solid white; object-fit: cover; 
 h1 { text-align: right; color: var(--accent); font: bold 22pt/1.02 Georgia, serif; text-transform: uppercase; margin: 0 0 .16in; }
 .headline { text-align: right; font-weight: bold; margin: 0 0 .16in; }
 .profile { --section-margin: 0 0 .16in; --entry-line: 1.27; --entry-align: justify; }
-
-:host-context(.photo-circle) img { height: 1.5in; }

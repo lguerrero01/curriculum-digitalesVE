@@ -14,7 +14,6 @@
   --space-lg: 24px;
   --page-margin: 0.5in;
   --page-height: 11in;
-  --page-content-height: calc(var(--page-height) - 2 * var(--page-margin));
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--color-background); color: var(--color-text); font: 400 1rem/1.5 'Open Sans', sans-serif; }
@@ -35,27 +34,6 @@ input[type='file']::file-selector-button { min-height: 44px; cursor: pointer; fo
 textarea { resize: vertical; }
 label { display: grid; gap: 5px; min-width: 0; font-size: .9rem; font-weight: 600; }
 label :is(input, textarea, select) { font-size: 1rem; font-weight: 400; }
-.contact-switch { display: flex; align-items: center; gap: .65rem; min-height: 44px; cursor: pointer; }
-.contact-switch input {
-  appearance: none;
-  flex: 0 0 2.5rem;
-  width: 2.5rem;
-  height: 1.5rem;
-  min-height: 0;
-  margin: 0;
-  padding: 2px;
-  border-radius: 1rem;
-  cursor: pointer;
-}
-.contact-switch input::before {
-  content: '';
-  display: block;
-  width: 1rem;
-  height: 1rem;
-  border-radius: 50%;
-  background: currentColor;
-}
-.contact-switch input:checked::before { margin-inline-start: auto; }
 details { background: var(--surface); border: 1px solid var(--color-border); border-radius: 12px; margin-bottom: var(--space-sm); }
 summary { align-content: center; padding: 12px var(--space-md); border-radius: 11px; font-family: Poppins, sans-serif; font-weight: 600; color: var(--color-primary); }
 .section-content { padding: var(--space-md); border-top: 1px solid var(--color-border); }
@@ -65,16 +43,7 @@ summary { align-content: center; padding: 12px var(--space-md); border-radius: 1
 .wide { grid-column: 1 / -1; }
 fieldset { min-width: 0; padding: 12px; margin: 0; border: 1px solid var(--color-border); border-radius: 8px; }
 
-.section-order { margin: 0; list-style: none; }
-.section-order-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 4px 12px; border: 1px solid var(--color-border); border-radius: 8px; }
-.reorder-list > .cdk-drag { background: var(--surface); }
 .cdk-drag-preview { background: var(--surface, white); box-shadow: 0 6px 20px #0003; }
-.reorder-list > .cdk-drag-placeholder { opacity: .28; border-style: dashed; }
-@media (prefers-reduced-motion: no-preference) {
-  .reorder-list > .cdk-drag-animating,
-  .reorder-list.cdk-drop-list-dragging > .cdk-drag:not(.cdk-drag-placeholder) { transition: transform 200ms ease; }
-}
 legend { color: var(--color-muted); font-weight: 700; }
 .actions, .photo-control { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
 .photo-control img { width: 48px; height: 64px; object-fit: cover; border-radius: var(--photo-radius, 4px); }
@@ -87,18 +56,20 @@ dialog::backdrop { background: #0f172a88; }
 .dialog-heading h2 { margin: 0; font: 600 1.25rem/1.35 Poppins, sans-serif; }
 dialog p { margin: 0; }
 dialog .stack { margin-top: 16px; }
-.page { width: 8.5in; min-height: var(--page-height); padding: var(--page-margin); box-sizing: border-box; background: white; }
-.photo-circle { --photo-radius: 50%; }
-.photo-circle :is(.photo, .photo-wrap img), .photo-control.photo-circle img { aspect-ratio: 1; height: auto; }
+.page { --page-content-height: calc(var(--page-height) - 2 * var(--page-margin)); width: 8.5in; min-height: var(--page-height); padding: var(--page-margin); background: white; }
+.photo { aspect-ratio: var(--photo-ratio, auto); }
+.photo-control.photo-circle { --photo-radius: 50%; }
+.photo-control.photo-circle img { aspect-ratio: 1; height: auto; }
 .cv { overflow-wrap: anywhere; }
+@media screen { .page + .page { margin-top: 18px; border-top: 1px solid var(--color-border); } }
 @media (max-width: 480px), (min-width: 768px) and (max-width: 900px) { .field-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 /* El margen de impresión lo da @page para que se repita en cada hoja. */
 @page { size: letter; margin: 0.5in; }
 @media print {
-  body { margin: 0; background: white; }
+  body { background: white; }
   .no-print, dialog { display: none !important; }
-  .page { --page-height: 10in; --page-margin: 0in; --page-content-height: 10in; width: auto; padding: 0; }
+  .page { --page-height: 10in; --page-margin: 0in; width: auto; padding: 0; }
   .page + .page { break-before: page; }
   .page :is(h1, h2, h3) { break-after: avoid; break-inside: avoid; }
   .page :is(li, p) { break-inside: avoid; }
