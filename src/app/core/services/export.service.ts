@@ -4,11 +4,16 @@ import { atsSections, cvContent, sectionVisible } from '../utils/cv-content';
 import { nonempty } from '../utils/text';
 import { richToWord } from '../utils/rich-text-docx';
 
+/** Nombre de archivo a partir del nombre de la persona (sin acentos ni símbolos). */
+export function cvFileName(name: string): string {
+  return name.normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9_-]+/gi, '_').replace(/^_+|_+$/g, '') || 'Curriculum';
+}
+
 @Injectable({ providedIn: 'root' })
 export class ExportService {
   async downloadJson(blob: Blob, name: string): Promise<void> {
     const { default: saveAs } = await import('file-saver');
-    saveAs(blob, this.fileName(name) + '.json');
+    saveAs(blob, cvFileName(name) + '.json');
   }
 
   async word(model: CvModel, accent: string): Promise<void> {
@@ -42,10 +47,6 @@ export class ExportService {
       } },
       sections: [{ children, properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 720, right: 720, bottom: 720, left: 720 } } } }],
     });
-    saveAs(await Packer.toBlob(document), this.fileName(cv.nombre) + '.docx');
-  }
-
-  private fileName(name: string): string {
-    return name.normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9_-]+/gi, '_').replace(/^_+|_+$/g, '') || 'Curriculum';
+    saveAs(await Packer.toBlob(document), cvFileName(cv.nombre) + '.docx');
   }
 }

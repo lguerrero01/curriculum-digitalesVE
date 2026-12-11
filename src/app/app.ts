@@ -4,7 +4,7 @@ import { SwUpdate } from '@angular/service-worker';
 import { EMPTY, filter, map } from 'rxjs';
 import { contrastWithWhite } from './core/utils/color';
 import { CvStore } from './core/services/cv-store.service';
-import { ExportService } from './core/services/export.service';
+import { cvFileName, ExportService } from './core/services/export.service';
 import { InstallService } from './core/services/install.service';
 import { AiModal } from './features/ai-modal/ai-modal';
 import { Editor } from './features/editor/editor';
@@ -116,6 +116,10 @@ export class App {
       await new Promise<void>(resolve => window.addEventListener('load', () => resolve(), { once: true }));
     }
     await document.fonts.ready;
+    // El navegador usa el título de la página como nombre del PDF.
+    const title = document.title;
+    document.title = cvFileName(this.store.cv().personal.nombre);
+    window.addEventListener('afterprint', () => document.title = title, { once: true });
     window.print();
   }
 

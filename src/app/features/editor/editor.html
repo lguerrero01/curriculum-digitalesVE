@@ -67,11 +67,22 @@
     <details>
       <summary>{{ section.title }}</summary>
       <div class="section-content stack">
+        @let query = searches()[section.key] ?? '';
+        @let found = matches()[section.key];
+        @if (form[section.key].length > 1) {
+          <label class="item-search">Buscar en {{ section.title.toLowerCase() }}
+            <input type="search" [value]="query" (input)="search(section.key, $any($event.target).value)"
+              placeholder="Escribe una palabra para filtrar">
+          </label>
+          @if (query.trim()) {
+            <p class="search-status" role="status">{{ found.count }} de {{ found.visible.length }} coinciden</p>
+          }
+        }
         <div class="stack" [appReorderList]="form[section.key].length" (reordered)="reorder(section.key, $event)">
         @for (entry of form[section.key]; track entry; let i = $index) {
           @let row = rowFields(entry);
           @let label = section.legend + ' ' + (i + 1);
-          <fieldset class="field-grid" cdkDrag [cdkDragData]="label">
+          <fieldset class="field-grid" cdkDrag [cdkDragData]="label" [cdkDragDisabled]="!!query.trim()" [hidden]="!found.visible[i]">
             <div *cdkDragPreview class="row-drag-title">{{ label }}</div>
             <div *cdkDragPlaceholder class="row-drag-title">{{ label }}</div>
             <legend>{{ label }}</legend>
