@@ -63,6 +63,12 @@
       <div class="section-content stack">
         <p class="chip" [class.ok]="section.count() === skillTarget">{{ section.count() }}/{{ skillTarget }} completadas</p>
         <app-rich-text [label]="section.title" [placeholder]="section.placeholder" [formField]="section.field" />
+        <label>Alineación de esta sección
+          <select [formField]="section.align">
+            <option value="">Igual que la general</option>
+            @for (option of alineaciones | keyvalue: keepOrder; track option.key) { <option [value]="option.key">{{ option.value }}</option> }
+          </select>
+        </label>
       </div>
     </details>
   }
@@ -70,6 +76,14 @@
     <details [hidden]="!shows(section.title)">
       <summary>{{ section.title }}</summary>
       <div class="section-content stack">
+        @if (section.key === 'formacion') {
+          <label>Alineación de esta sección
+            <select [formField]="form.alineacionSecciones.formacion">
+              <option value="">Igual que la general</option>
+              @for (option of alineaciones | keyvalue: keepOrder; track option.key) { <option [value]="option.key">{{ option.value }}</option> }
+            </select>
+          </label>
+          }
         <div class="stack" [appReorderList]="form[section.key].length" (reordered)="reorder(section.key, $event)">
         @for (entry of form[section.key]; track entry; let i = $index) {
           @let row = rowFields(entry);

@@ -15,6 +15,10 @@ export const alineaciones = {
   derecha: 'Alineado a la derecha',
 } as const;
 export type Alineacion = keyof typeof alineaciones;
+/** Secciones con alineación propia; '' = igual que la alineación general. */
+export const seccionesAlineables = ['habilidades', 'aptitudes', 'formacion'] as const;
+export type AlineacionSecciones = Record<typeof seccionesAlineables[number], Alineacion | ''>;
+const esAlineacion = (value: unknown): value is Alineacion => Object.hasOwn(alineaciones, String(value));
 
 export const seccionLabels = {
   perfil: 'Perfil profesional',
@@ -65,6 +69,7 @@ export interface CvModel {
   colorPrincipal: string;
   mostrarIconos: boolean;
   alineacion: Alineacion;
+  alineacionSecciones: AlineacionSecciones;
   adicional: { titulo: string; contenido: string };
 }
 
@@ -80,7 +85,8 @@ export function createEmptyCv(): CvModel {
     personal: { ...personalTextDefaults, fotoForma: 'rectangulo' },
     perfil: '', objetivo: '', habilidadesTecnicas: '', aptitudes: '',
     experiencias: [], formacion: [], cursos: [], referencias: [], idiomas: [],
-    plantilla: 'ejecutiva', colorPrincipal: '', mostrarIconos: true, alineacion: 'justificado', adicional: { titulo: '', contenido: '' },
+    plantilla: 'ejecutiva', colorPrincipal: '', mostrarIconos: true, alineacion: 'justificado',
+    alineacionSecciones: { habilidades: '', aptitudes: '', formacion: '' }, adicional: { titulo: '', contenido: '' },
   };
 }
 
@@ -142,7 +148,11 @@ export function parseCv(value: unknown): CvModel {
     : array(data['referencias']).map(value => row(referenciaVacia, value));
   return {
     personal, plantilla, mostrarIconos, colorPrincipal: normalizeAccent(data['colorPrincipal']),
-    alineacion: Object.hasOwn(alineaciones, String(data['alineacion'])) ? data['alineacion'] as Alineacion : defaults.alineacion,
+    alineacion: esAlineacion(data['alineacion']) ? data['alineacion'] : defaults.alineacion,
+    alineacionSecciones: Object.fromEntries(seccionesAlineables.map(id => {
+      const value = object(data['alineacionSecciones'] ?? {})[id];
+      return [id, esAlineacion(value) ? value : ''];
+    })) as AlineacionSecciones,
     ordenSecciones: parseOrdenSecciones(data['ordenSecciones']),
     perfil: rich(data['perfil']), objetivo: rich(data['objetivo']),
     habilidadesTecnicas: skillList(data['habilidadesTecnicas']), aptitudes: skillList(data['aptitudes']),

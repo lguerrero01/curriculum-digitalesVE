@@ -6,7 +6,7 @@ import type { TemplateSpec } from './template-registry';
   selector: 'app-cv-section',
   template: `
     @let item = section();
-    <section>
+    <section [attr.data-align]="item.align">
       @if (item.heading) { <h2>{{ item.heading }}</h2> }
       <div class="entries" [class.tags]="skills() === 'tags'" [class.columns]="skills() === 'columns'">
         @for (entry of item.entries; track $index) {
@@ -34,7 +34,7 @@ import type { TemplateSpec } from './template-registry';
     .entries { display: contents; }
     .entries.columns { display: block; columns: 2; column-gap: 5mm; }
     .entries.columns .entry { break-inside: avoid; }
-    .entries.tags { display: var(--tags-display, flex); gap: 1.5mm; flex-wrap: wrap; grid-template-columns: var(--tags-columns, none); }
+    .entries.tags { display: var(--tags-display, flex); justify-content: var(--cv-flex-align); gap: 1.5mm; flex-wrap: wrap; grid-template-columns: var(--tags-columns, none); }
     .entries.tags .entry { margin: 0; padding: .7mm 2mm; border-radius: var(--tag-radius, 2mm); background: color-mix(in srgb, var(--accent) 9%, white); border: 1px solid color-mix(in srgb, var(--accent) 24%, white); break-inside: avoid; }
     .entry { margin: var(--entry-margin, 0 0 1.4mm); font-size: var(--entry-size, inherit); line-height: var(--entry-line, inherit); text-align: var(--cv-text-align); text-align-last: var(--cv-text-align-last); white-space: pre-line; }
     .entry:last-child, .job:last-child { margin-bottom: 0; }

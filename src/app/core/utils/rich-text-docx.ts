@@ -2,10 +2,10 @@ import type { Paragraph, TextRun } from 'docx';
 import { richFragment } from './rich-text';
 import { lines } from './text';
 
-export function richToWord(html: string, docx: Pick<typeof import('docx'), 'Paragraph' | 'TextRun'>, bullet = false): Paragraph[] {
+export function richToWord(html: string, docx: Pick<typeof import('docx'), 'Paragraph' | 'TextRun'>, bullet = false, alignment?: (typeof import('docx'))['AlignmentType'][keyof (typeof import('docx'))['AlignmentType']]): Paragraph[] {
   const fragment = richFragment(html);
   if (!fragment.childElementCount) {
-    return lines(fragment.textContent ?? '').map(text => new docx.Paragraph({ text, spacing: { after: 100 } }));
+    return lines(fragment.textContent ?? '').map(text => new docx.Paragraph({ text, alignment, spacing: { after: 100 } }));
   }
 
   const paragraphs: Paragraph[] = [];
@@ -17,6 +17,7 @@ export function richToWord(html: string, docx: Pick<typeof import('docx'), 'Para
     if (!runs.length && !force) return;
     paragraphs.push(new docx.Paragraph({
       children: runs,
+      alignment,
       bullet: nextBullet ? { level: 0 } : undefined,
       spacing: { after: 100 },
     }));

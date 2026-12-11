@@ -1,5 +1,5 @@
 import { computed } from '@angular/core';
-import { CvModel, SeccionId, seccionLabels } from '../models/cv.model';
+import { CvModel, SeccionId, seccionLabels, Alineacion } from '../models/cv.model';
 import { escapeText, isRichEmpty, richEntries } from './rich-text';
 import { nonempty } from './text';
 
@@ -98,10 +98,10 @@ export function cvContent(model: () => CvModel) {
     nonempty([item.empresa, item.cargo, item.fechas]).join(' | '))));
 
   return computed(() => {
-    const { ordenSecciones, mostrarIconos } = model();
+    const { ordenSecciones, mostrarIconos, alineacionSecciones } = model();
     const { nombre, cargo, foto } = personal();
     return {
-      ordenSecciones, nombre: nombre.trim(), cargo: cargo.trim(), foto, mostrarIconos,
+      ordenSecciones, alineacionSecciones, nombre: nombre.trim(), cargo: cargo.trim(), foto, mostrarIconos,
       contacto: contacto(), perfil: perfilRich(), objetivo: objetivoRich(), experiencias: experiencias(),
       formacion: formacionEntries(), formacionJobs: formacion(), cursos: cursos(),
       habilidades: habilidades(), aptitudes: aptitudes(), idiomas: idiomas(),
@@ -119,6 +119,8 @@ export interface AtsSection {
   bullets: boolean;
   kind?: 'skills';
   visible?: boolean;
+  /** Alineación propia de la sección; sin valor usa la general. */
+  align?: Alineacion;
 }
 
 export function sectionVisible(section: Pick<AtsSection, 'visible' | 'entries' | 'jobs'>): boolean {
@@ -138,5 +140,6 @@ export function atsSections(cv: CvContent): AtsSection[] {
     adicional: { heading: cv.adicionalTitulo, entries: cv.adicional ? [cv.adicional] : [], bullets: false, visible: cv.adicionalVisible },
     referencias: { entries: cv.referencias, bullets: false },
   };
-  return cv.ordenSecciones.map(id => ({ id, heading: seccionLabels[id], ...sections[id] }));
+  const align = (id: SeccionId) => (cv.alineacionSecciones as Partial<Record<SeccionId, Alineacion | ''>>)[id] || undefined;
+  return cv.ordenSecciones.map(id => ({ id, heading: seccionLabels[id], align: align(id), ...sections[id] }));
 }

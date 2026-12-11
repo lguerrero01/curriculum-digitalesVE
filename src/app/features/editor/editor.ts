@@ -1,7 +1,8 @@
 import { Component, computed, inject, linkedSignal, model, signal } from '@angular/core';
+import { KeyValuePipe } from '@angular/common';
 import { CdkDrag, CdkDragPlaceholder, CdkDragPreview } from '@angular/cdk/drag-drop';
 import { FieldTree, form, FormField, FormValueControl, transformedValue } from '@angular/forms/signals';
-import { cursoVacio, CvModel, experienciaVacia, formacionVacia, FotoForma, referenciaVacia, seccionLabels, SKILL_TARGET } from '../../core/models/cv.model';
+import { alineaciones, cursoVacio, CvModel, experienciaVacia, formacionVacia, FotoForma, referenciaVacia, seccionLabels, SKILL_TARGET } from '../../core/models/cv.model';
 import { CvStore } from '../../core/services/cv-store.service';
 import { richEntries } from '../../core/utils/rich-text';
 import { lines } from '../../core/utils/text';
@@ -59,18 +60,20 @@ type EditorSection = Omit<RowSection, 'fields'> & {
 
 @Component({
   selector: 'app-editor',
-  imports: [CdkDrag, CdkDragPlaceholder, CdkDragPreview, FormField, LanguageLines, PhotoCropper, ReorderControls, ReorderList, RichText, WordCounter],
+  imports: [KeyValuePipe, CdkDrag, CdkDragPlaceholder, CdkDragPreview, FormField, LanguageLines, PhotoCropper, ReorderControls, ReorderList, RichText, WordCounter],
   templateUrl: './editor.html',
   styleUrl: './editor.scss',
 })
 export class Editor {
+  protected readonly keepOrder = () => 0;
   private readonly store = inject(CvStore);
   protected readonly form = form(this.store.draft);
   protected readonly seccionLabels = seccionLabels;
   protected readonly skillTarget = SKILL_TARGET;
+  protected readonly alineaciones = alineaciones;
   protected readonly skillSections = [
-    { field: this.form.habilidadesTecnicas, title: seccionLabels.habilidades, placeholder: 'Escribe una habilidad por viñeta' },
-    { field: this.form.aptitudes, title: seccionLabels.aptitudes, placeholder: 'Escribe una aptitud por viñeta' },
+    { field: this.form.habilidadesTecnicas, align: this.form.alineacionSecciones.habilidades, title: seccionLabels.habilidades, placeholder: 'Escribe una habilidad por viñeta' },
+    { field: this.form.aptitudes, align: this.form.alineacionSecciones.aptitudes, title: seccionLabels.aptitudes, placeholder: 'Escribe una aptitud por viñeta' },
   ].map(section => ({ ...section, count: computed(() => richEntries(section.field().value()).length) }));
   protected readonly rowSections: readonly EditorSection[] = rowSections;
   protected readonly query = signal('');

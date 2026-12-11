@@ -22,7 +22,8 @@ export class ExportService {
     ]);
     const { AlignmentType, Document, HeadingLevel, Packer, Paragraph } = docx;
     // Word justifica dejando la última línea a la izquierda, igual que la vista previa.
-    const alignment = { justificado: AlignmentType.BOTH, izquierda: AlignmentType.LEFT, centrado: AlignmentType.CENTER, derecha: AlignmentType.RIGHT }[model.alineacion];
+    const alignments = { justificado: AlignmentType.BOTH, izquierda: AlignmentType.LEFT, centrado: AlignmentType.CENTER, derecha: AlignmentType.RIGHT };
+    const alignment = alignments[model.alineacion];
     const cv = cvContent(() => model)();
     const children: InstanceType<typeof Paragraph>[] = [];
     const add = (text: string, heading?: typeof HeadingLevel[keyof typeof HeadingLevel]) => {
@@ -34,7 +35,7 @@ export class ExportService {
     for (const section of atsSections(cv)) {
       if (!sectionVisible(section)) continue;
       add(section.heading, HeadingLevel.HEADING_2);
-      for (const entry of section.entries ?? []) children.push(...richToWord(entry, docx, section.bullets));
+      for (const entry of section.entries ?? []) children.push(...richToWord(entry, docx, section.bullets, section.align && alignments[section.align]));
       if (section.id === 'formacion') continue;
       for (const job of section.jobs ?? []) {
         add(nonempty([job.empresa, job.cargo]).join(' | '), HeadingLevel.HEADING_3);
