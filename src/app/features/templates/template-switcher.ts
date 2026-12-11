@@ -10,6 +10,7 @@ import type { TemplateSpec } from './template-registry';
   imports: [NgComponentOutlet],
   host: {
     '[style.--cv-accent]': 'accent()',
+    '[attr.data-align]': 'store.cv().alineacion',
     '[style.--photo-radius]': 'circularPhoto() ? "50%" : null',
     '[style.--photo-ratio]': 'circularPhoto() ? "1" : null',
     '[style.--photo-height]': 'circularPhoto() ? "auto" : null',
@@ -33,7 +34,7 @@ import type { TemplateSpec } from './template-registry';
 export class TemplateSwitcher {
   readonly spec = input.required<TemplateSpec>();
   readonly accent = input.required<string>();
-  private readonly store = inject(CvStore);
+  protected readonly store = inject(CvStore);
   private readonly content = cvContent(this.store.cv);
   protected readonly circularPhoto = computed(() => this.store.cv().personal.fotoForma === 'circulo');
   protected readonly pageGuides = signal<number[]>([]);

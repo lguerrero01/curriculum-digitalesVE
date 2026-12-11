@@ -36,7 +36,7 @@ import type { TemplateSpec } from './template-registry';
     .entries.columns .entry { break-inside: avoid; }
     .entries.tags { display: var(--tags-display, flex); gap: 1.5mm; flex-wrap: wrap; grid-template-columns: var(--tags-columns, none); }
     .entries.tags .entry { margin: 0; padding: .7mm 2mm; border-radius: var(--tag-radius, 2mm); background: color-mix(in srgb, var(--accent) 9%, white); border: 1px solid color-mix(in srgb, var(--accent) 24%, white); break-inside: avoid; }
-    .entry { margin: var(--entry-margin, 0 0 1.4mm); font-size: var(--entry-size, inherit); line-height: var(--entry-line, inherit); text-align: var(--entry-align, left); white-space: pre-line; }
+    .entry { margin: var(--entry-margin, 0 0 1.4mm); font-size: var(--entry-size, inherit); line-height: var(--entry-line, inherit); text-align: var(--cv-text-align); text-align-last: var(--cv-text-align-last); white-space: pre-line; }
     .entry:last-child, .job:last-child { margin-bottom: 0; }
     .bullet { padding-left: .8em; text-indent: -.8em; }
     .bullet::before { content: '• '; font-weight: 900; }
@@ -44,7 +44,7 @@ import type { TemplateSpec } from './template-registry';
     .company { font-weight: 800; text-transform: var(--company-case, none); font-size: var(--company-size, inherit); break-after: avoid; }
     .company::before { content: var(--company-prefix, none); }
     .meta { font-weight: 700; break-after: avoid; }
-    .description { text-align: var(--description-align, left); margin-top: .5mm; white-space: pre-line; }
+    .description { text-align: var(--cv-text-align); text-align-last: var(--cv-text-align-last); margin-top: .5mm; white-space: pre-line; }
     .job-details { display: contents; }
     .timeline { display: grid; grid-template-columns: 1.15in minmax(0, 1fr); margin: 0; }
     .timeline .date { font-size: .88em; font-weight: 600; padding: 0 3mm 3.5mm 0; }

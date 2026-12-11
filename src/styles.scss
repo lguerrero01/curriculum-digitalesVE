@@ -65,7 +65,11 @@ dialog .stack { margin-top: 16px; }
 .photo { aspect-ratio: var(--photo-ratio, auto); }
 .photo-control.photo-circle { --photo-radius: 50%; }
 .photo-control.photo-circle img { aspect-ratio: 1; height: auto; }
-.cv { overflow-wrap: anywhere; }
+/* Nunca se parten palabras: solo se corta una palabra si sola no cabe en la línea (p. ej. una URL larga). */
+.cv { overflow-wrap: break-word; hyphens: manual; --cv-text-align: justify; --cv-text-align-last: left; }
+[data-align='izquierda'] .cv { --cv-text-align: left; --cv-text-align-last: auto; }
+[data-align='centrado'] .cv { --cv-text-align: center; --cv-text-align-last: auto; }
+[data-align='derecha'] .cv { --cv-text-align: right; --cv-text-align-last: auto; }
 @media screen { .page + .page { margin-top: 18px; border-top: 1px solid var(--color-border); } }
 @media (max-width: 480px), (min-width: 768px) and (max-width: 900px) { .field-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }

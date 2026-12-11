@@ -20,7 +20,9 @@ export class ExportService {
     const [docx, { default: saveAs }] = await Promise.all([
       import('docx'), import('file-saver'),
     ]);
-    const { Document, HeadingLevel, Packer, Paragraph } = docx;
+    const { AlignmentType, Document, HeadingLevel, Packer, Paragraph } = docx;
+    // Word justifica dejando la última línea a la izquierda, igual que la vista previa.
+    const alignment = { justificado: AlignmentType.BOTH, izquierda: AlignmentType.LEFT, centrado: AlignmentType.CENTER, derecha: AlignmentType.RIGHT }[model.alineacion];
     const cv = cvContent(() => model)();
     const children: InstanceType<typeof Paragraph>[] = [];
     const add = (text: string, heading?: typeof HeadingLevel[keyof typeof HeadingLevel]) => {
@@ -42,7 +44,7 @@ export class ExportService {
     }
     const document = new Document({
       styles: { default: {
-        document: { run: { font: 'Arial', size: 22 } },
+        document: { run: { font: 'Arial', size: 22 }, paragraph: { alignment } },
         heading2: { run: { color: accent.slice(1) } },
       } },
       sections: [{ children, properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 720, right: 720, bottom: 720, left: 720 } } } }],

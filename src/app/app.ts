@@ -1,7 +1,9 @@
+import { KeyValuePipe } from '@angular/common';
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SwUpdate } from '@angular/service-worker';
 import { EMPTY, filter, map } from 'rxjs';
+import { alineaciones } from './core/models/cv.model';
 import { contrastWithWhite } from './core/utils/color';
 import { CvStore } from './core/services/cv-store.service';
 import { cvFileName, ExportService } from './core/services/export.service';
@@ -14,7 +16,7 @@ import { letterWidthPx } from './core/utils/page-size';
 
 @Component({
   selector: 'app-root',
-  imports: [Editor, TemplateSwitcher, AiModal],
+  imports: [KeyValuePipe, Editor, TemplateSwitcher, AiModal],
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
@@ -31,6 +33,8 @@ export class App {
     { label: 'Clásicas', templates: Object.values(templateRegistry).filter(item => item.grupo === 'clasicas') },
     { label: 'Modernas', templates: Object.values(templateRegistry).filter(item => item.grupo === 'modernas') },
   ];
+  protected readonly alineaciones = alineaciones;
+  protected readonly keepOrder = () => 0;
   protected readonly accentSamples = [
     { label: 'Azul', hex: '#2563EB' },
     { label: 'Verde azulado', hex: '#0F766E' },

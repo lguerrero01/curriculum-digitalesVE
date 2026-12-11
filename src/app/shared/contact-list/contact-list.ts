@@ -31,7 +31,7 @@ import { contactIcons } from '../icons/contact-icons';
   styles: `
     :host { display: block; min-width: 0; }
     :host(.column) { display: grid; gap: var(--contact-gap, 0); }
-    .item { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+    .item { display: inline-block; max-width: 100%; overflow-wrap: break-word; }
     .separator { white-space: pre; }
     a { color: var(--contact-link-color, inherit); text-decoration: none; }
     a:hover, a:focus-visible { text-decoration: underline; }

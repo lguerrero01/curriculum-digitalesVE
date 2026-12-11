@@ -67,6 +67,13 @@
             }
           </select>
         </label>
+        <label>Alineación del texto
+          <select #align (change)="store.selectAlignment($any(align.value))">
+            @for (option of alineaciones | keyvalue: keepOrder; track option.key) {
+              <option [value]="option.key" [selected]="option.key === store.cv().alineacion">{{ option.value }}</option>
+            }
+          </select>
+        </label>
         <fieldset class="accent-picker">
           <legend>Color principal</legend>
           <div class="actions">

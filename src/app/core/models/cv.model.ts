@@ -8,6 +8,14 @@ export type Plantilla = typeof plantillas[number];
 
 export const SKILL_TARGET = 8;
 
+export const alineaciones = {
+  justificado: 'Justificado (última línea a la izquierda)',
+  izquierda: 'Alineado a la izquierda',
+  centrado: 'Centrado',
+  derecha: 'Alineado a la derecha',
+} as const;
+export type Alineacion = keyof typeof alineaciones;
+
 export const seccionLabels = {
   perfil: 'Perfil profesional',
   objetivo: 'Objetivo profesional',
@@ -56,6 +64,7 @@ export interface CvModel {
   plantilla: Plantilla;
   colorPrincipal: string;
   mostrarIconos: boolean;
+  alineacion: Alineacion;
   adicional: { titulo: string; contenido: string };
 }
 
@@ -71,7 +80,7 @@ export function createEmptyCv(): CvModel {
     personal: { ...personalTextDefaults, fotoForma: 'rectangulo' },
     perfil: '', objetivo: '', habilidadesTecnicas: '', aptitudes: '',
     experiencias: [], formacion: [], cursos: [], referencias: [], idiomas: [],
-    plantilla: 'ejecutiva', colorPrincipal: '', mostrarIconos: true, adicional: { titulo: '', contenido: '' },
+    plantilla: 'ejecutiva', colorPrincipal: '', mostrarIconos: true, alineacion: 'justificado', adicional: { titulo: '', contenido: '' },
   };
 }
 
@@ -133,6 +142,7 @@ export function parseCv(value: unknown): CvModel {
     : array(data['referencias']).map(value => row(referenciaVacia, value));
   return {
     personal, plantilla, mostrarIconos, colorPrincipal: normalizeAccent(data['colorPrincipal']),
+    alineacion: Object.hasOwn(alineaciones, String(data['alineacion'])) ? data['alineacion'] as Alineacion : defaults.alineacion,
     ordenSecciones: parseOrdenSecciones(data['ordenSecciones']),
     perfil: rich(data['perfil']), objetivo: rich(data['objetivo']),
     habilidadesTecnicas: skillList(data['habilidadesTecnicas']), aptitudes: skillList(data['aptitudes']),
