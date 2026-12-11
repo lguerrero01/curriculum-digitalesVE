@@ -1,6 +1,5 @@
 .app-header { padding: 12px clamp(16px, 4vw, 56px); background: var(--surface); border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); flex-wrap: wrap; }
-.brand { display: flex; align-items: center; gap: var(--space-sm); color: var(--color-primary); font-family: Poppins, sans-serif; font-weight: 700; }
-.brand-icon { display: grid; place-items: center; background: var(--color-primary); color: white; width: 36px; height: 36px; border-radius: 8px; }
+.brand { display: block; width: 173px; max-width: 100%; height: auto; }
 .workspace { max-width: 1600px; margin: auto; padding: clamp(16px, 4vw, 56px); }
 .install-dialog { width: min(370px, calc(100% - 32px)); }
 .update-notice { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md); color: var(--color-muted); }
