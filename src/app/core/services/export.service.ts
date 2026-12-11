@@ -39,7 +39,7 @@ export class ExportService {
         document: { run: { font: 'Arial', size: 22 } },
         heading2: { run: { color: (model.colorPrincipal || '#075487').slice(1) } },
       } },
-      sections: [{ children, properties: { page: { size: { width: 12240, height: 15840 } } } }],
+      sections: [{ children, properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 720, right: 720, bottom: 720, left: 720 } } } }],
     });
     saveAs(await Packer.toBlob(document), this.fileName(cv.nombre) + '.docx');
   }

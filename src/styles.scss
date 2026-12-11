@@ -12,6 +12,9 @@
   --space-sm: 8px;
   --space-md: 16px;
   --space-lg: 24px;
+  --page-margin: 0.5in;
+  --page-height: 11in;
+  --page-content-height: calc(var(--page-height) - 2 * var(--page-margin));
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--color-background); color: var(--color-text); font: 400 1rem/1.5 'Open Sans', sans-serif; }
@@ -53,7 +56,7 @@ fieldset { min-width: 0; padding: 12px; margin: 0; border: 1px solid var(--color
 }
 legend { color: var(--color-muted); font-weight: 700; }
 .actions, .photo-control { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
-.photo-control img { width: 48px; height: 60px; object-fit: cover; }
+.photo-control img { width: 48px; height: 64px; object-fit: cover; border-radius: var(--photo-radius, 4px); }
 .chip { display: inline-block; width: fit-content; padding: 3px 8px; border-radius: 6px; background: #fff4df; color: #92400e; border: 1px solid #f5d9ad; font-size: .82rem; font-weight: 700; }
 .chip.ok { background: #eaf7ee; color: var(--color-ok); border-color: #c2e4cb; }
 .error { color: var(--color-error); }
@@ -63,7 +66,9 @@ dialog::backdrop { background: #0f172a88; }
 .dialog-heading h2 { margin: 0; font: 600 1.25rem/1.35 Poppins, sans-serif; }
 dialog p { margin: 0; }
 dialog .stack { margin-top: 16px; }
-.page { width: 8.5in; min-height: 11in; background: white; }
+.page { width: 8.5in; min-height: var(--page-height); padding: var(--page-margin); box-sizing: border-box; background: white; }
+.photo-circle { --photo-radius: 50%; }
+.photo-circle :is(.photo, .photo-wrap img), .photo-control.photo-circle img { aspect-ratio: 1; height: auto; }
 .cv { overflow-wrap: anywhere; }
 @media (max-width: 480px), (min-width: 768px) and (max-width: 900px) { .field-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
@@ -71,6 +76,7 @@ dialog .stack { margin-top: 16px; }
 @media print {
   body { margin: 0; background: white; }
   .no-print, dialog { display: none !important; }
+  .page { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   .page + .page { break-before: page; }
   .cv { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

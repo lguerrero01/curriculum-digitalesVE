@@ -1,0 +1,13 @@
+.photo-cropper {
+  h2 { margin: 0 0 12px; }
+  .crop-surface {
+    height: clamp(150px, 40dvh, 350px);
+    background: #e2e8f0;
+    overflow: hidden;
+    > img { display: block; max-width: 100%; max-height: 100%; visibility: hidden; }
+  }
+  .crop-surface.circular :is(.cropper-view-box, .cropper-face) { border-radius: 50%; }
+  fieldset, .actions { margin-top: 12px; }
+  fieldset label { display: inline-flex; align-items: center; margin-inline-end: 14px; }
+  input[type='radio'] { width: auto; min-height: 32px; }
+}

@@ -33,5 +33,5 @@ export class HarvardLayout {
       default: return section;
     }
   }));
-  protected readonly showSecondPage = computed(() => !this.withPhoto() || this.secondPage().some(sectionVisible));
+  protected readonly showSecondPage = computed(() => this.secondPage().some(sectionVisible));
 }

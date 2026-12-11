@@ -25,7 +25,7 @@ export class AtsPromptService {
     const json = /^\x60{3}(?:json)?\s*([\s\S]*?)\s*\x60{3}$/i.exec(trimmed)?.[1] ?? trimmed;
     const cv = parseCvJson(json, current);
     return {
-      ...cv, personal: { ...cv.personal, foto: current.personal.foto },
+      ...cv, personal: { ...cv.personal, foto: current.personal.foto, fotoForma: current.personal.fotoForma },
       plantilla: current.plantilla, colorPrincipal: current.colorPrincipal, ordenSecciones: current.ordenSecciones,
     };
   }

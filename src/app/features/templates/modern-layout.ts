@@ -26,7 +26,6 @@ export abstract class ModernLayout {
   }
 
   protected hasTags(section: AtsSection): boolean {
-    return ((this.sidebar || this.technical) && section.id === 'habilidades')
-      || (this.sidebar && section.id === 'aptitudes');
+    return section.id === 'habilidades' || section.id === 'aptitudes';
   }
 }

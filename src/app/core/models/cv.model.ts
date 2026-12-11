@@ -47,9 +47,11 @@ export const richFields = [
   'perfil', 'objetivo', 'experiencias[].resumen', 'habilidadesTecnicas', 'aptitudes', 'adicional.contenido',
 ] as const;
 
+export type FotoForma = 'circulo' | 'rectangulo';
+
 export interface CvModel {
   ordenSecciones: SeccionId[];
-  personal: { nombre: string; cargo: string; email: string; telefono: string; ubicacion: string; linkedin: string; foto: string };
+  personal: { nombre: string; cargo: string; email: string; telefono: string; ubicacion: string; linkedin: string; foto: string; fotoForma: FotoForma };
   perfil: string;
   objetivo: string;
   habilidadesTecnicas: string;
@@ -73,7 +75,7 @@ export type Referencia = typeof referenciaVacia;
 export function createEmptyCv(): CvModel {
   return {
     ordenSecciones: [...ordenPredeterminado],
-    personal: { nombre: '', cargo: '', email: '', telefono: '', ubicacion: '', linkedin: '', foto: '' },
+    personal: { nombre: '', cargo: '', email: '', telefono: '', ubicacion: '', linkedin: '', foto: '', fotoForma: 'rectangulo' },
     perfil: '', objetivo: '', habilidadesTecnicas: '', aptitudes: '',
     experiencias: [], formacion: [], cursos: [], referencias: [], idiomas: [],
     plantilla: 'ejecutiva', colorPrincipal: '', adicional: { titulo: '', contenido: '' },
@@ -121,7 +123,12 @@ export function parseCv(value: unknown): CvModel {
   const data = object(value);
   if (!data['personal']) throw new Error('Falta la sección personal del currículum.');
   const defaults = createEmptyCv();
-  const personal = row(defaults.personal, data['personal']);
+  const { fotoForma, ...personalData } = object(data['personal']);
+  const { fotoForma: defaultShape, ...fields } = defaults.personal;
+  const personal = {
+    ...row(fields, personalData),
+    fotoForma: fotoForma === 'circulo' ? 'circulo' as const : defaultShape,
+  };
   if (personal.foto && !imageDataUrl.test(personal.foto)) throw new Error('La fotografía debe ser una imagen válida en formato data URL.');
   const plantilla = (data['plantilla'] ?? defaults.plantilla) as Plantilla;
   if (!plantillas.includes(plantilla)) throw new Error('La plantilla indicada no existe.');

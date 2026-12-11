@@ -12,7 +12,7 @@ import { CvSection } from './cv-section';
       @if (cv.cargo) { <p><strong>{{ cv.cargo }}</strong></p> }
       @if (cv.contacto.length) { <p>{{ cv.contacto.join(' | ') }}</p> }
       @for (section of sections(); track section.id) {
-        <app-cv-section [section]="section" />
+        <app-cv-section [section]="section" [columns]="section.id === 'habilidades' || section.id === 'aptitudes'" />
       }
     </article>
   `,

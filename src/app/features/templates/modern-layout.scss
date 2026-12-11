@@ -13,7 +13,4 @@ h1 { margin: 0; font-size: 28pt; line-height: 1.08; font-weight: 700; }
 .contact { margin-top: 2mm; color: var(--color-muted); font-size: 9pt; }
 .contact a { color: var(--accent); }
 .contact > * + *::before { content: ' · '; white-space: pre; color: var(--color-muted); }
-.photo { display: block; object-fit: cover; border-radius: 50%; width: 1in; height: 1in; }
-@media print {
-  .page { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-}
+.photo { display: block; object-fit: cover; border-radius: var(--photo-radius, 0); width: 1in; height: 1in; }

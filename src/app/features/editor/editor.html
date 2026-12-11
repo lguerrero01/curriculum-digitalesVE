@@ -8,10 +8,11 @@
       <label>Teléfono<input type="tel" [formField]="form.personal.telefono" autocomplete="tel"></label>
       <label>Ciudad, estado y país<input [formField]="form.personal.ubicacion"></label>
       <label>LinkedIn<input type="url" [formField]="form.personal.linkedin"></label>
-      <label class="wide">Fotografía profesional<input #photo type="file" accept="image/png,image/jpeg,image/webp" (change)="loadPhoto(photo)"></label>
+      <label class="wide">Fotografía profesional<input #photo type="file" accept="image/*" (change)="loadPhoto(photo)"></label>
       @if (form().value().personal.foto) {
-        <div class="photo-control wide">
+        <div class="photo-control wide" [class.photo-circle]="form().value().personal.fotoForma === 'circulo'">
           <img [src]="form().value().personal.foto" alt="Fotografía actual">
+          <button type="button" (click)="recropPhoto()">Recortar de nuevo</button>
           <button type="button" (click)="removePhoto()">Quitar fotografía</button>
         </div>
       }
@@ -88,3 +89,11 @@
     </div>
   </details>
 </form>
+@defer (when photoSource()) {
+  @if (photoSource(); as source) {
+    <app-photo-cropper [source]="source" [initialShape]="form().value().personal.fotoForma"
+      (applied)="applyPhoto($event)" (cancelled)="photoSource.set(null)" (failed)="cropFailed($event)" />
+  }
+} @error {
+  <p class="error" role="alert">No se pudo cargar el recortador de fotografías.</p>
+}

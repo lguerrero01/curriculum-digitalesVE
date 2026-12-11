@@ -1,13 +1,14 @@
 import { Component, computed, inject, linkedSignal, model } from '@angular/core';
 import { CdkDrag } from '@angular/cdk/drag-drop';
 import { FieldTree, form, FormField, FormValueControl, transformedValue } from '@angular/forms/signals';
-import { cursoVacio, CvModel, experienciaVacia, formacionVacia, imageDataUrl, referenciaVacia, seccionLabels, SKILL_TARGET } from '../../core/models/cv.model';
+import { cursoVacio, CvModel, experienciaVacia, formacionVacia, FotoForma, referenciaVacia, seccionLabels, SKILL_TARGET } from '../../core/models/cv.model';
 import { CvStore } from '../../core/services/cv-store.service';
 import { richEntries } from '../../core/utils/rich-text';
 import { lines } from '../../core/utils/text';
 import { RichText } from '../../shared/rich-text/rich-text';
 import { ReorderControls, ReorderList, reorderedItems } from '../../shared/reorder/reorder';
 import { WordCounter } from '../../shared/word-counter/word-counter';
+import { PhotoCropper } from '../../shared/photo-cropper/photo-cropper';
 
 @Component({
   selector: 'app-language-lines',
@@ -55,7 +56,7 @@ type EditorSection = Omit<RowSection, 'fields'> & {
 
 @Component({
   selector: 'app-editor',
-  imports: [CdkDrag, FormField, LanguageLines, ReorderControls, ReorderList, RichText, WordCounter],
+  imports: [CdkDrag, FormField, LanguageLines, PhotoCropper, ReorderControls, ReorderList, RichText, WordCounter],
   templateUrl: './editor.html',
 })
 export class Editor {
@@ -72,7 +73,10 @@ export class Editor {
     this.store.replacementRevision();
     return '';
   });
-  private photoRequest = 0;
+  protected readonly photoSource = linkedSignal<File | string | null>(() => {
+    this.store.replacementRevision();
+    return null;
+  });
 
   protected rowFields(row: FieldTree<CvModel[RowKey][number], number>): Partial<Record<RowField, FieldTree<string>>> {
     return row;
@@ -92,7 +96,7 @@ export class Editor {
   }
 
   protected removePhoto(): void {
-    this.photoRequest++;
+    this.photoSource.set(null);
     this.photoError.set('');
     this.form.personal.foto().value.set('');
   }
@@ -101,24 +105,26 @@ export class Editor {
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
-    const request = ++this.photoRequest;
-    const revision = this.store.replacementRevision();
-    const isCurrent = () => request === this.photoRequest && revision === this.store.replacementRevision();
     this.photoError.set('');
-    if (file.size > 2 * 1024 * 1024) {
-      this.photoError.set('Selecciona una fotografía de hasta 2 MB.');
+    if (file.size > 20 * 1024 * 1024) {
+      this.photoError.set('Selecciona una fotografía de hasta 20 MB.');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (!isCurrent()) return;
-      const url = String(reader.result);
-      if (imageDataUrl.test(url)) this.form.personal.foto().value.set(url);
-      else this.photoError.set('Selecciona una imagen JPG, PNG o WebP.');
-    };
-    reader.onerror = () => {
-      if (isCurrent()) this.photoError.set('No se pudo leer la fotografía.');
-    };
-    reader.readAsDataURL(file);
+    this.photoSource.set(file);
+  }
+
+  protected recropPhoto(): void {
+    this.photoError.set('');
+    this.photoSource.set(this.form.personal.foto().value());
+  }
+
+  protected applyPhoto({ foto, fotoForma }: { foto: string; fotoForma: FotoForma }): void {
+    this.store.draft.update(cv => ({ ...cv, personal: { ...cv.personal, foto, fotoForma } }));
+    this.photoSource.set(null);
+  }
+
+  protected cropFailed(message: string): void {
+    this.photoError.set(message);
+    this.photoSource.set(null);
   }
 }

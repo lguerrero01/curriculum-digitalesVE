@@ -8,7 +8,7 @@ import { AtsSection, sectionVisible } from '../../core/utils/cv-content';
     @if (hasContent()) {
       <section>
         @if (item.heading) { <h2>{{ item.heading }}</h2> }
-        <div class="entries" [class.tags]="tags()">
+        <div class="entries" [class.tags]="tags()" [class.columns]="columns()">
           @for (entry of item.entries; track $index) {
             <div class="entry rich-content" [class.bullet]="item.bullets && !tags()" [innerHTML]="entry"></div>
           }
@@ -32,6 +32,8 @@ import { AtsSection, sectionVisible } from '../../core/utils/cv-content';
     section { padding: var(--section-padding, 0); border-top: var(--section-top, 0); border-bottom: var(--section-bottom, 0); margin: var(--section-margin, 0); }
     h2 { color: var(--heading-color, inherit); font-family: var(--heading-font, inherit); font-size: var(--heading-size, inherit); line-height: var(--heading-line, 1); font-weight: var(--heading-weight, 800); margin: var(--heading-margin, 0 0 1.2mm); text-transform: var(--heading-case, none); font-variant-caps: var(--heading-caps, normal); letter-spacing: var(--heading-tracking, normal); text-align: var(--heading-align, start); border-bottom: var(--heading-rule, 0); padding-bottom: var(--heading-padding, 0); break-after: avoid; }
     .entries { display: contents; }
+    .entries.columns { display: block; columns: 2; column-gap: 5mm; }
+    .entries.columns .entry { break-inside: avoid; }
     .entries.tags { display: var(--tags-display, flex); gap: 1.5mm; flex-wrap: wrap; grid-template-columns: var(--tags-columns, none); }
     .entries.tags .entry { margin: 0; padding: .7mm 2mm; border-radius: var(--tag-radius, 2mm); background: color-mix(in srgb, var(--accent) 9%, white); border: 1px solid color-mix(in srgb, var(--accent) 24%, white); break-inside: avoid; }
     .entry { margin: var(--entry-margin, 0 0 1.4mm); font-size: var(--entry-size, inherit); line-height: var(--entry-line, inherit); text-align: var(--entry-align, left); white-space: pre-line; }
@@ -58,6 +60,7 @@ import { AtsSection, sectionVisible } from '../../core/utils/cv-content';
 export class CvSection {
   readonly section = input.required<AtsSection>();
   readonly tags = input(false, { transform: booleanAttribute });
+  readonly columns = input(false);
   readonly timeline = input(false, { transform: booleanAttribute });
   protected readonly hasContent = computed(() => sectionVisible(this.section()));
 }

@@ -5,8 +5,9 @@
   --heading-size: 10pt;
 }
 .has-sidebar { display: grid; grid-template-columns: minmax(0, 1fr) 2.55in; }
-.main { padding: .54in .42in .45in .55in; }
+.has-sidebar .main { padding-inline-end: .24in; }
 aside {
+  min-height: var(--page-content-height);
   padding: .54in .3in .45in;
   background: #F1F5F9;
   border-inline-start: 1px solid color-mix(in srgb, var(--accent) 14%, white);
@@ -15,6 +16,6 @@ aside {
   --tag-radius: 6mm;
 }
 h1 { font-size: 29pt; }
-.photo { margin: 0 auto 5mm; width: 1.18in; height: 1.18in; }
+.photo { margin: 0 auto 5mm; width: 1.18in; height: 1.57in; border-radius: var(--photo-radius, 6px); }
 .contact { display: grid; gap: 1mm; margin: 0 0 5mm; }
 .contact > * + *::before { content: none; }
