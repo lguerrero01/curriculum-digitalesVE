@@ -3,7 +3,16 @@ import { CvModel, parseCvJson, richFields, SKILL_TARGET } from '../models/cv.mod
 
 const htmlFields = richFields.join(', ');
 
-const ATS_PROMPT = `Actúa como un especialista senior en currículums ATS internacionales. Con la información que te proporcionaré, crea un currículum premium de 91–100 puntos en tercera persona, sin perder ninguna información relevante. Debes entregar: Perfil profesional ejecutivo de 1 párrafos corto (60–90 palabras) Objetivo profesional ${SKILL_TARGET} habilidades técnicas optimizadas para ATS ${SKILL_TARGET} aptitudes profesionales de alto valor corporativo, Experiencia laboral con 1 resumen corto de la actividad laboral en un solo párrafo, redactado con verbos de acción y enfoque en logros en tercera persona en verbo ar como ejemplo Diseñar con (40–60 palabras) Formación académica Cursos y certificaciones ### Requisitos obligatorios: * Formato *ATS limpio * Sin tablas ni columnas complejas * Redacción corporativa, moderna y orientada a resultados Uso de palabras clave estratégicas del cargo Corrección ortográfica y mejora de estilo profesional \\* Máximo 2 páginas Resultado listo para *PDF, LinkedIn, Indeed, Computrabajo y portales internacionales .`;
+const ATS_PROMPT = `Actúa como un especialista senior en currículums ATS internacionales. Con la información que te proporcionaré, crea un currículum premium de 91–100 puntos en tercera persona, sin perder ninguna información relevante. Debes entregar: Perfil profesional ejecutivo de 1 párrafos corto (60–90 palabras) Objetivo profesional ${SKILL_TARGET} habilidades técnicas optimizadas para ATS ${SKILL_TARGET} aptitudes profesionales de alto valor corporativo, Experiencia laboral con 1 resumen corto de la actividad laboral en un solo párrafo, redactado con verbos de acción y enfoque en logros en tercera persona en verbo ar como ejemplo Diseñar con (40–60 palabras) Formación académica Cursos y certificaciones. Requisitos obligatorios: * Formato *ATS limpio * Sin tablas ni columnas complejas * Redacción corporativa, moderna y orientada a resultados Uso de palabras clave estratégicas del cargo Corrección ortográfica y mejora de estilo profesional \\* Máximo 2 páginas Resultado listo para *PDF, LinkedIn, Indeed, Computrabajo y portales internacionales .
+Optimiza la siguiente evaluación.
+Datos de contacto 10 - 10
+Estructura y secciones 15-15
+Perfil profesional 10-10
+Experiencia laboral 15-15
+Formación y certificaciones 10-10
+Habilidades y competencias 10-10
+Palabras clave profesionales 10-10
+Legibilidad y extensión 10-10`;
 
 @Injectable({ providedIn: 'root' })
 export class AtsPromptService {
