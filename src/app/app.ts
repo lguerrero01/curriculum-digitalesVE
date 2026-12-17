@@ -1,5 +1,5 @@
 import { KeyValuePipe } from '@angular/common';
-import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SwUpdate } from '@angular/service-worker';
 import { EMPTY, filter, map } from 'rxjs';
@@ -16,7 +16,7 @@ import { AiModal } from './features/ai-modal/ai-modal';
 import { Editor } from './features/editor/editor';
 import { TemplateSwitcher } from './features/templates/template-switcher';
 import { accentFor, templateRegistry } from './features/templates/template-registry';
-import { letterWidthPx } from './core/utils/page-size';
+import { trackPageScale } from './core/utils/page-size';
 
 @Component({
   selector: 'app-root',
@@ -69,15 +69,7 @@ export class App {
   private readonly frame = viewChild<ElementRef<HTMLElement>>('frame');
 
   constructor() {
-    effect(cleanup => {
-      const frame = this.frame()?.nativeElement;
-      if (!frame) return;
-      const observer = new ResizeObserver(([entry]) => {
-        if (entry.contentRect.width) this.scale.set(Math.min(1, entry.contentRect.width / letterWidthPx));
-      });
-      observer.observe(frame);
-      cleanup(() => observer.disconnect());
-    });
+    trackPageScale(() => this.frame()?.nativeElement, this.scale);
   }
 
   protected async installApp(dialog: HTMLDialogElement): Promise<void> {

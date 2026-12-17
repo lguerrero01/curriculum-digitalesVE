@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, DestroyRef, effect, ElementRef, inject, OnInit, output, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, OnInit, output, signal, viewChild } from '@angular/core';
 import { CvLibrary, CvSummary } from '../../core/services/cv-library.service';
-import { letterWidthPx } from '../../core/utils/page-size';
+import { trackPageScale } from '../../core/utils/page-size';
 import { searchable } from '../../core/utils/text';
 import { TemplateSwitcher } from '../templates/template-switcher';
 
@@ -50,7 +50,7 @@ import { TemplateSwitcher } from '../templates/template-switcher';
       <ul class="grid" #grid>
         @for (item of filtered(); track item.id) {
           <li class="card" [class.current]="item.id === library.currentId()">
-            <button type="button" class="thumb" (click)="openCv(item)" [attr.aria-label]="'Abrir el CV de ' + nameOf(item)">
+            <button type="button" class="thumb" (click)="preview(item)" aria-haspopup="dialog" [attr.aria-label]="'Ver el CV de ' + nameOf(item)">
               @defer (on viewport) {
                 <div class="page-scale" inert [style.scale]="thumbScale()">
                   <app-template-switcher [cv]="item.cv" [guides]="false" />
@@ -58,7 +58,10 @@ import { TemplateSwitcher } from '../templates/template-switcher';
               } @placeholder {
                 <div class="page-placeholder"></div>
               }
-              <span class="open-hint" aria-hidden="true">Abrir</span>
+              <span class="open-hint" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                Ver
+              </span>
               @if (item.id === library.currentId()) { <span class="badge">Abierto en el editor</span> }
             </button>
             <div class="info">
@@ -67,7 +70,10 @@ import { TemplateSwitcher } from '../templates/template-switcher';
                 <span>{{ item.client_role || 'Sin cargo' }}</span>
                 <small [title]="'Editado ' + (item.updated_at | date: 'd/M/yy, h:mm a')">Editado {{ item.updated_at | date: 'd/M/yy' }}</small>
               </div>
-              <button type="button" class="delete" [attr.aria-label]="'Eliminar el CV de ' + nameOf(item)" (click)="remove(item)">
+              <button type="button" class="icon" [attr.aria-label]="'Editar el CV de ' + nameOf(item)" [title]="'Editar'" (click)="openCv(item)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>
+              </button>
+              <button type="button" class="icon delete" [title]="'Eliminar'" [attr.aria-label]="'Eliminar el CV de ' + nameOf(item)" (click)="remove(item)">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>
               </button>
             </div>
@@ -75,6 +81,30 @@ import { TemplateSwitcher } from '../templates/template-switcher';
         }
       </ul>
     }
+
+    <!-- Vista previa para leer el CV completo sin abrirlo en el editor. -->
+    <dialog #dialog class="preview-dialog" aria-labelledby="preview-title" (close)="previewing.set(null)" (click)="$event.target === dialog && dialog.close()">
+      @if (previewing(); as item) {
+        <div class="dialog-heading preview-head">
+          <div class="text">
+            <h2 id="preview-title">{{ item.client_name || 'Sin nombre' }}</h2>
+            <span>{{ item.client_role || 'Sin cargo' }}</span>
+          </div>
+          <button type="button" class="solid" (click)="dialog.close(); openCv(item)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>
+            Editar
+          </button>
+          <button type="button" class="icon" aria-label="Cerrar vista previa" (click)="dialog.close()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div class="sheet" #sheet>
+          <div class="sheet-page" [style.zoom]="previewScale()">
+            <app-template-switcher [cv]="item.cv" [guides]="false" />
+          </div>
+        </div>
+      }
+    </dialog>
   `,
   styles: `
     :host { display: block; }
@@ -108,8 +138,20 @@ import { TemplateSwitcher } from '../templates/template-switcher';
     .text strong { font-family: Poppins, sans-serif; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .text span { color: var(--color-muted); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .text small { color: var(--color-muted); font-size: .78rem; margin-top: 4px; }
-    .delete { width: 40px; min-height: 40px; padding: 0; border-color: transparent; color: var(--color-muted); background: transparent; }
+    .icon { width: 40px; min-height: 40px; padding: 0; border-color: transparent; color: var(--color-muted); background: transparent; }
+    .icon:hover { color: var(--color-primary); }
     .delete:hover { color: var(--color-error); background: #fdecec; }
+    .info .icon { margin-inline-start: -6px; }
+    .open-hint { display: inline-flex; align-items: center; gap: 6px; }
+    .open-hint svg { width: 16px; height: 16px; }
+
+    .preview-dialog { width: min(900px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; overflow: hidden; display: none; flex-direction: column; }
+    .preview-dialog[open] { display: flex; }
+    .preview-head { align-items: center; gap: 8px; padding: 12px 12px 12px 20px; border-bottom: 1px solid var(--color-border); background: var(--surface); }
+    .preview-head h2 { font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .preview-head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sheet { overflow: auto; padding: clamp(8px, 3vw, 32px); background: #dfe6ed; display: flex; justify-content: center; }
+    .sheet-page { width: 816px; flex-shrink: 0; box-shadow: 0 4px 16px #0f172a26; }
     .badge { position: absolute; bottom: 12px; left: 12px; padding: 3px 10px; border-radius: 999px; background: var(--color-primary); color: white; font-size: .75rem; font-weight: 700; }
 
     .skeleton .thumb, .skeleton .info span { background: linear-gradient(90deg, #e6ebf0 25%, #f3f6f9 50%, #e6ebf0 75%) 0 0 / 200% 100%; animation: shimmer 1.2s infinite linear; }
@@ -144,20 +186,25 @@ export class Library implements OnInit {
     return q ? this.items().filter(i => searchable(`${i.client_name} ${i.client_role}`).includes(q)) : this.items();
   });
   private readonly grid = viewChild<ElementRef<HTMLElement>>('grid');
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet');
+  protected readonly previewing = signal<CvSummary | null>(null);
+  protected readonly previewScale = signal(1);
 
   constructor() {
-    // Todas las tarjetas miden lo mismo: basta medir la primera para escalar las hojas.
-    const observer = new ResizeObserver(([entry]) => this.thumbScale.set(entry.contentRect.width / letterWidthPx));
-    effect(() => {
-      observer.disconnect();
-      const thumb = this.grid()?.nativeElement.querySelector('.thumb');
-      if (thumb) observer.observe(thumb);
-    });
-    inject(DestroyRef).onDestroy(() => observer.disconnect());
+    // Todas las tarjetas miden lo mismo: basta medir la primera para escalar las miniaturas.
+    trackPageScale(() => this.grid()?.nativeElement.querySelector('.thumb'), this.thumbScale);
+    // La hoja de la vista previa se achica para entrar en pantallas angostas.
+    trackPageScale(() => this.sheet()?.nativeElement, this.previewScale);
   }
 
   ngOnInit(): void {
     this.run(async () => this.items.set(await this.library.list())).finally(() => this.loading.set(false));
+  }
+
+  protected preview(item: CvSummary): void {
+    this.previewing.set(item);
+    this.dialog().nativeElement.showModal();
   }
 
   protected nameOf(item: CvSummary): string {
