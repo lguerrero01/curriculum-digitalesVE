@@ -8,6 +8,10 @@ import { contrastWithWhite } from './core/utils/color';
 import { CvStore } from './core/services/cv-store.service';
 import { cvFileName, ExportService } from './core/services/export.service';
 import { InstallService } from './core/services/install.service';
+import { AuthService } from './core/services/auth.service';
+import { CvLibrary } from './core/services/cv-library.service';
+import { Library } from './features/library/library';
+import { Login } from './features/login/login';
 import { AiModal } from './features/ai-modal/ai-modal';
 import { Editor } from './features/editor/editor';
 import { TemplateSwitcher } from './features/templates/template-switcher';
@@ -16,7 +20,7 @@ import { letterWidthPx } from './core/utils/page-size';
 
 @Component({
   selector: 'app-root',
-  imports: [KeyValuePipe, Editor, TemplateSwitcher, AiModal],
+  imports: [KeyValuePipe, Editor, TemplateSwitcher, AiModal, Library, Login],
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
@@ -24,6 +28,8 @@ export class App {
   protected readonly store = inject(CvStore);
   private readonly exporter = inject(ExportService);
   protected readonly installer = inject(InstallService);
+  protected readonly auth = inject(AuthService);
+  protected readonly library = inject(CvLibrary);
   private readonly updates = inject(SwUpdate, { optional: true });
   protected readonly updateReady = toSignal(
     (this.updates?.versionUpdates ?? EMPTY).pipe(filter(event => event.type === 'VERSION_READY'), map(() => true)),
@@ -53,11 +59,13 @@ export class App {
   protected readonly notice = signal('');
   protected readonly error = signal('');
   protected readonly exporting = signal(false);
-  private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
+  // El editor solo existe con sesión de admin: el marco aparece después del login.
+  private readonly frame = viewChild<ElementRef<HTMLElement>>('frame');
 
   constructor() {
     effect(cleanup => {
-      const frame = this.frame().nativeElement;
+      const frame = this.frame()?.nativeElement;
+      if (!frame) return;
       const observer = new ResizeObserver(([entry]) => {
         if (entry.contentRect.width) this.scale.set(Math.min(1, entry.contentRect.width / letterWidthPx));
       });
@@ -109,6 +117,17 @@ export class App {
     this.store.clear();
     this.error.set('');
     this.notice.set('Formulario limpio.');
+  }
+
+  protected async save(): Promise<void> {
+    this.notice.set('');
+    this.error.set('');
+    try {
+      await this.library.save();
+      this.notice.set(`CV de ${this.store.cv().personal.nombre || 'cliente sin nombre'} guardado.`);
+    } catch {
+      this.error.set('No se pudo guardar el CV. Revisa tu conexión e intenta de nuevo.');
+    }
   }
 
   protected async downloadDraft(): Promise<void> {

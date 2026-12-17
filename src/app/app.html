@@ -1,3 +1,4 @@
+@if (auth.status() === 'admin') {
 <header class="app-header no-print">
   <img class="brand" src="icons/logo.png" width="173" height="48" alt="Curriculum Digitales VE — Profesionales en movimiento">
   <div class="actions">
@@ -7,10 +8,14 @@
         Instalar app
       </button>
     }
+    <button type="button" (click)="cvs.show()">Mis CVs</button>
+    <button type="button" class="solid" (click)="save()" [disabled]="library.saving()">{{ library.saving() ? 'Guardando…' : 'Guardar' }}</button>
+    <span class="save-state" role="status">{{ library.dirty() ? 'Sin guardar' : 'Guardado' }}</span>
     <input #draft hidden type="file" accept=".json,application/json" (change)="importDraft(draft)">
     <button type="button" (click)="draft.click()">Importar JSON</button>
     <button type="button" (click)="downloadDraft()">Descargar JSON</button>
     <button type="button" (click)="clearForm()">Limpiar formulario</button>
+    <button type="button" [title]="auth.email()" (click)="auth.logout()">Salir</button>
   </div>
 </header>
 
@@ -109,3 +114,7 @@
   </div>
 </main>
 <app-ai-modal #ai class="no-print" />
+<app-library #cvs class="no-print" />
+} @else if (auth.status() !== 'loading') {
+<app-login />
+}

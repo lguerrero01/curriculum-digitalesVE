@@ -5,7 +5,7 @@ import { FieldTree, form, FormField, FormValueControl, transformedValue } from '
 import { alineaciones, cursoVacio, CvModel, experienciaVacia, formacionVacia, FotoForma, referenciaVacia, seccionLabels, SKILL_TARGET } from '../../core/models/cv.model';
 import { CvStore } from '../../core/services/cv-store.service';
 import { richEntries } from '../../core/utils/rich-text';
-import { lines } from '../../core/utils/text';
+import { lines, searchable } from '../../core/utils/text';
 import { RichText } from '../../shared/rich-text/rich-text';
 import { ReorderControls, ReorderList, reorderedItems } from '../../shared/reorder/reorder';
 import { WordCounter } from '../../shared/word-counter/word-counter';
@@ -51,8 +51,6 @@ const rowSections = [
 type RowSection = typeof rowSections[number];
 type RowKey = RowSection['key'];
 type RowField = RowSection['fields'][number]['name'] | 'resumen';
-/** Texto en minúsculas y sin acentos, para buscar "gestion" y encontrar "Gestión". */
-const searchable = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 type EditorSection = Omit<RowSection, 'fields'> & {
   fields: readonly { name: RowField; label: string; type?: 'tel' | 'email' }[];
