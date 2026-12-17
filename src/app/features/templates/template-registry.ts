@@ -1,5 +1,5 @@
 import type { Type } from '@angular/core';
-import { Plantilla, SeccionId, seccionLabels } from '../../core/models/cv.model';
+import { CvModel, Plantilla, SeccionId, seccionLabels } from '../../core/models/cv.model';
 import { Ats } from './ats';
 import { Ejecutiva } from './ejecutiva';
 import { HarvardLayout } from './harvard';
@@ -84,3 +84,8 @@ export const templateRegistry: Record<Plantilla, TemplateSpec> = {
     zonas: { main: allSections.filter(id => !lateralSidebar.includes(id)), sidebar: lateralSidebar },
   },
 };
+
+/** Color del CV: el elegido o, si no hay, el propio de la plantilla. */
+export function accentFor(cv: CvModel): string {
+  return cv.colorPrincipal || templateRegistry[cv.plantilla].accentDefault;
+}

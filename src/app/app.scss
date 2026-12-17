@@ -1,5 +1,55 @@
-.app-header { padding: 12px clamp(16px, 4vw, 56px); background: var(--surface); border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); flex-wrap: wrap; }
-.brand { display: block; width: 173px; max-width: 100%; height: auto; }
+/* Header: logo | secciones | guardar + menú. En móvil las secciones bajan a una segunda fila. */
+.app-header {
+  position: sticky; top: 0; z-index: 10;
+  display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: 'brand views actions';
+  align-items: center; gap: 12px var(--space-md);
+  padding: 10px clamp(16px, 4vw, 56px);
+  background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--color-border);
+}
+.brand { grid-area: brand; display: block; width: 150px; height: auto; }
+.views { grid-area: views; justify-self: center; display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--color-background); }
+.views button { min-height: 40px; border-color: transparent; background: transparent; color: var(--color-muted); }
+@media (hover: hover) { .views button:not([aria-current]):hover { color: var(--color-primary); background: #e5eff7; } }
+.views [aria-current='page'] { background: var(--surface); color: var(--color-primary); box-shadow: 0 1px 3px #0f172a26; }
+.header-actions { grid-area: actions; display: flex; align-items: center; gap: var(--space-sm); }
+.save-state { display: inline-flex; align-items: center; gap: 6px; color: var(--color-ok); font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.save-state::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.save-state.dirty { color: #b45309; }
+.icon-button { width: 44px; padding: 0; }
+.icon-button[aria-expanded='true'] { background: #e5eff7; }
+.icon-button svg { stroke-width: 3; }
+
+/* Menú "Más" (popover anclado al botón). */
+.menu { min-width: 230px; padding: 6px; margin: 0; border: 1px solid var(--color-border); border-radius: 12px; background: var(--surface); box-shadow: 0 12px 32px #0f172a2e; }
+.menu [role='menu'] { display: grid; }
+.menu button { justify-content: flex-start; min-height: 44px; border: 0; border-radius: 8px; color: var(--color-text); font-weight: 600; }
+.menu button:hover, .menu button:focus-visible { background: #e5eff7; color: var(--color-primary); }
+.menu button:focus-visible { outline-offset: -2px; }
+.menu button:last-child { color: var(--color-error); }
+.menu hr { margin: 6px 4px; border: 0; border-top: 1px solid var(--color-border); }
+.menu-user { margin: 0; padding: 8px 14px 10px; color: var(--color-muted); font-size: .82rem; border-bottom: 1px solid var(--color-border); margin-bottom: 6px; overflow-wrap: anywhere; }
+@supports (position-area: block-end) {
+  .menu { inset: auto; margin-block-start: 8px; position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline; }
+}
+@supports not (position-area: block-end) {
+  .menu { position: fixed; inset: 64px clamp(16px, 4vw, 56px) auto auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu { opacity: 0; translate: 0 -4px; transition: opacity, translate, display, overlay; transition-duration: .15s; transition-behavior: allow-discrete; }
+  .menu:popover-open { opacity: 1; translate: 0 0; transition-duration: .1s; }
+  @starting-style { .menu:popover-open { opacity: 0; translate: 0 -4px; } }
+}
+@media (max-width: 640px) {
+  .app-header { grid-template-columns: 1fr auto; grid-template-areas: 'brand actions' 'views views'; padding-block: 8px; }
+  .brand { width: 118px; }
+  .views { justify-self: stretch; }
+  .views button { flex: 1; }
+  .header-actions .solid { padding-inline: 12px; }
+  /* El estado queda como un punto junto a Guardar; el texto sigue para lectores de pantalla. */
+  .save-state { font-size: 0; gap: 0; }
+  .save-state::before { width: 10px; height: 10px; }
+}
 .workspace { max-width: 1600px; margin: auto; padding: clamp(16px, 4vw, 56px); }
 .install-dialog { width: min(370px, calc(100% - 32px)); }
 .update-notice { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md); color: var(--color-muted); }
@@ -31,4 +81,3 @@
   .workspace { padding: 0; margin: 0; max-width: none; }
   .layout, .preview-frame, .preview-document { display: block; background: white; border: 0; }
 }
-.save-state { color: var(--color-muted); font-size: .85rem; font-weight: 600; }

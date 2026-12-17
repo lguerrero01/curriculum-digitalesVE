@@ -1,16 +1,16 @@
 import { afterRenderEffect, Component, computed, DestroyRef, ElementRef, inject, input, signal } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
-import { CvStore } from '../../core/services/cv-store.service';
+import type { CvModel } from '../../core/models/cv.model';
 import { cvContent } from '../../core/utils/cv-content';
 import { LETTER_HEIGHT_PX } from '../../core/utils/page-size';
-import type { TemplateSpec } from './template-registry';
+import { accentFor, templateRegistry } from './template-registry';
 
 @Component({
   selector: 'app-template-switcher',
   imports: [NgComponentOutlet],
   host: {
     '[style.--cv-accent]': 'accent()',
-    '[attr.data-align]': 'store.cv().alineacion',
+    '[attr.data-align]': 'cv().alineacion',
     '[style.--photo-radius]': 'circularPhoto() ? "50%" : null',
     '[style.--photo-ratio]': 'circularPhoto() ? "1" : null',
     '[style.--photo-height]': 'circularPhoto() ? "auto" : null',
@@ -32,11 +32,13 @@ import type { TemplateSpec } from './template-registry';
   `,
 })
 export class TemplateSwitcher {
-  readonly spec = input.required<TemplateSpec>();
-  readonly accent = input.required<string>();
-  protected readonly store = inject(CvStore);
-  private readonly content = cvContent(this.store.cv);
-  protected readonly circularPhoto = computed(() => this.store.cv().personal.fotoForma === 'circulo');
+  readonly cv = input.required<CvModel>();
+  /** Guías de fin de página (no en las miniaturas de "Mis CVs"). */
+  readonly guides = input(true);
+  private readonly spec = computed(() => templateRegistry[this.cv().plantilla]);
+  protected readonly accent = computed(() => accentFor(this.cv()));
+  private readonly content = cvContent(this.cv);
+  protected readonly circularPhoto = computed(() => this.cv().personal.fotoForma === 'circulo');
   protected readonly pageGuides = signal<number[]>([]);
   protected readonly inputs = computed(() => {
     const spec = this.spec();
@@ -62,6 +64,7 @@ export class TemplateSwitcher {
     afterRenderEffect({ read: () => {
       this.spec();
       resize.disconnect();
+      if (!this.guides()) return;
       resize.observe(host);
       const firstPage = host.querySelector('.page');
       if (firstPage) resize.observe(firstPage);

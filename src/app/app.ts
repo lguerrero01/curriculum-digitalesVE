@@ -15,7 +15,7 @@ import { Login } from './features/login/login';
 import { AiModal } from './features/ai-modal/ai-modal';
 import { Editor } from './features/editor/editor';
 import { TemplateSwitcher } from './features/templates/template-switcher';
-import { templateRegistry } from './features/templates/template-registry';
+import { accentFor, templateRegistry } from './features/templates/template-registry';
 import { letterWidthPx } from './core/utils/page-size';
 
 @Component({
@@ -52,9 +52,15 @@ export class App {
     { label: 'Negro', hex: '#000000' },
   ];
   protected readonly spec = computed(() => templateRegistry[this.store.plantilla()]);
-  protected readonly accent = computed(() => this.store.cv().colorPrincipal || this.spec().accentDefault);
+  protected readonly accent = computed(() => accentFor(this.store.cv()));
   protected readonly lowContrast = computed(() => contrastWithWhite(this.accent()) < 4.5);
   protected readonly tab = signal<'editor' | 'preview'>('editor');
+  /** Sección visible: el editor o "Mis CVs". */
+  protected readonly view = signal<'editor' | 'library'>('editor');
+  /** El menú "Más" se abrió con teclado: el foco entra al primer ítem. */
+  protected enterMenu = false;
+  private readonly menu = viewChild<ElementRef<HTMLElement>>('menu');
+  private readonly menuTrigger = viewChild<ElementRef<HTMLButtonElement>>('menuTrigger');
   protected readonly scale = signal(1);
   protected readonly notice = signal('');
   protected readonly error = signal('');
@@ -86,6 +92,47 @@ export class App {
     }
   }
 
+  protected menuTriggerKey(event: KeyboardEvent): void {
+    if (event.key === 'Enter' || event.key === ' ') this.enterMenu = true;
+    if (event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    if (this.menu()?.nativeElement.matches(':popover-open')) this.menuItems()[0]?.focus();
+    else {
+      this.enterMenu = true;
+      (event.currentTarget as HTMLButtonElement).click();
+    }
+  }
+
+  protected menuToggled(event: ToggleEvent): void {
+    const open = event.newState === 'open';
+    this.menuTrigger()?.nativeElement.setAttribute('aria-expanded', String(open));
+    if (open && this.enterMenu) this.menuItems()[0]?.focus();
+    this.enterMenu = false;
+  }
+
+  /** Flechas, Inicio y Fin entre los ítems del menú. */
+  protected menuKey(event: KeyboardEvent): void {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    const items = this.menuItems();
+    const current = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (current < 0) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
+      : (current + (event.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length;
+    items[next].focus();
+  }
+
+  /** Elegir una acción cierra el menú y devuelve el foco al botón "Más". */
+  protected menuPicked(event: MouseEvent): void {
+    if (!(event.target as HTMLElement).closest('button')) return;
+    this.menuTrigger()?.nativeElement.focus({ focusVisible: event.detail === 0 } as FocusOptions);
+    this.menu()?.nativeElement.hidePopover();
+  }
+
+  private menuItems(): HTMLButtonElement[] {
+    return [...this.menu()?.nativeElement.querySelectorAll<HTMLButtonElement>('button') ?? []];
+  }
+
   protected reloadApp(): void {
     window.location.reload();
   }
@@ -106,6 +153,7 @@ export class App {
     this.error.set('');
     try {
       this.store.importJson(await file.text());
+      this.view.set('editor');
       this.notice.set('Borrador importado.');
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : 'El archivo no contiene un JSON válido.');
@@ -115,6 +163,7 @@ export class App {
   protected clearForm(): void {
     if (!confirm('¿Borrar todos los datos del formulario? Descarga el JSON antes si quieres conservarlos.')) return;
     this.store.clear();
+    this.view.set('editor');
     this.error.set('');
     this.notice.set('Formulario limpio.');
   }

@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { CvModel } from '../models/cv.model';
+import { CvModel, parseCv } from '../models/cv.model';
 import { AuthService } from './auth.service';
 import { CvStore } from './cv-store.service';
 
@@ -12,6 +12,8 @@ export interface CvSummary {
   client_role: string;
   created_at: string;
   updated_at: string;
+  /** Contenido completo, para dibujar la miniatura. */
+  cv: CvModel;
 }
 
 /** CVs guardados en Supabase (tabla cv_documents, solo admin). El borrador local sigue en CvStore. */
@@ -28,18 +30,17 @@ export class CvLibrary {
   async list(): Promise<CvSummary[]> {
     const { data, error } = await this.sb
       .from('cv_documents')
-      .select('id, client_name, client_role, created_at, updated_at')
+      .select('id, client_name, client_role, created_at, updated_at, data')
       .order('updated_at', { ascending: false });
     if (error) throw error;
-    return data;
+    // parseCv también migra CVs guardados con un formato anterior.
+    return data.map(({ data: cv, ...row }) => ({ ...row, cv: parseCv(cv) }));
   }
 
-  async open(id: string): Promise<void> {
-    const { data, error } = await this.sb.from('cv_documents').select('data').eq('id', id).single();
-    if (error) throw error;
-    // importJson también migra CVs guardados con un formato anterior.
-    this.store.importJson(JSON.stringify(data.data));
-    this.markSaved(id);
+  /** Abre en el editor un CV de la lista (ya trae el contenido). */
+  open(item: CvSummary): void {
+    this.store.replace(item.cv);
+    this.markSaved(item.id);
   }
 
   /** Actualiza el CV abierto o, si no hay (o lo borraron), crea uno nuevo. */

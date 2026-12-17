@@ -1,21 +1,57 @@
 @if (auth.status() === 'admin') {
 <header class="app-header no-print">
   <img class="brand" src="icons/logo.png" width="173" height="48" alt="Curriculum Digitales VE — Profesionales en movimiento">
-  <div class="actions">
-    @if (installer.canInstall()) {
-      <button type="button" (click)="installApp(installHelp)" [attr.aria-haspopup]="installer.showIosInstructions() ? 'dialog' : null">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
-        Instalar app
+  <nav class="views" aria-label="Secciones">
+    <button type="button" [attr.aria-current]="view() === 'editor' ? 'page' : null" (click)="view.set('editor')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>
+      Editor
+    </button>
+    <button type="button" [attr.aria-current]="view() === 'library' ? 'page' : null" (click)="view.set('library')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+      Mis CVs
+    </button>
+  </nav>
+  <div class="header-actions">
+    @if (view() === 'editor') {
+      <span class="save-state" [class.dirty]="library.dirty()" role="status">{{ library.dirty() ? 'Sin guardar' : 'Guardado' }}</span>
+      <button type="button" class="solid" (click)="save()" [disabled]="library.saving()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h8V4M8 20v-6h8v6"/></svg>
+        {{ library.saving() ? 'Guardando…' : 'Guardar' }}
       </button>
     }
-    <button type="button" (click)="cvs.show()">Mis CVs</button>
-    <button type="button" class="solid" (click)="save()" [disabled]="library.saving()">{{ library.saving() ? 'Guardando…' : 'Guardar' }}</button>
-    <span class="save-state" role="status">{{ library.dirty() ? 'Sin guardar' : 'Guardado' }}</span>
+    <button #menuTrigger id="more-trigger" type="button" class="icon-button" aria-label="Más opciones" aria-haspopup="menu" aria-expanded="false"
+      popovertarget="more-menu" (keydown)="menuTriggerKey($event)" (pointerdown)="enterMenu = false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg>
+    </button>
+    <div #menu id="more-menu" class="menu" popover="auto" (toggle)="menuToggled($any($event))">
+      <div role="menu" aria-labelledby="more-trigger" (keydown)="menuKey($event)" (click)="menuPicked($event)">
+        <p class="menu-user" aria-hidden="true">{{ auth.email() }}</p>
+        @if (installer.canInstall()) {
+          <button type="button" role="menuitem" (click)="installApp(installHelp)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
+            Instalar app
+          </button>
+        }
+        <button type="button" role="menuitem" (click)="draft.click()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M5 14v6h14v-6"/></svg>
+          Importar JSON
+        </button>
+        <button type="button" role="menuitem" (click)="downloadDraft()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
+          Descargar JSON
+        </button>
+        <button type="button" role="menuitem" (click)="clearForm()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+          Limpiar formulario
+        </button>
+        <hr aria-hidden="true">
+        <button type="button" role="menuitem" (click)="auth.logout()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
     <input #draft hidden type="file" accept=".json,application/json" (change)="importDraft(draft)">
-    <button type="button" (click)="draft.click()">Importar JSON</button>
-    <button type="button" (click)="downloadDraft()">Descargar JSON</button>
-    <button type="button" (click)="clearForm()">Limpiar formulario</button>
-    <button type="button" [title]="auth.email()" (click)="auth.logout()">Salir</button>
   </div>
 </header>
 
@@ -29,6 +65,11 @@
   </form>
 </dialog>
 
+@if (view() === 'library') {
+<main class="workspace">
+  <app-library (opened)="view.set('editor')" />
+</main>
+} @else {
 <main class="workspace">
   <div class="intro no-print">
     <div>
@@ -107,14 +148,14 @@
       </div>
       <div class="preview-frame" #frame>
         <div class="preview-document" [style.--scale]="scale()">
-          <app-template-switcher [spec]="spec()" [accent]="accent()" />
+          <app-template-switcher [cv]="store.cv()" />
         </div>
       </div>
     </section>
   </div>
 </main>
+}
 <app-ai-modal #ai class="no-print" />
-<app-library #cvs class="no-print" />
 } @else if (auth.status() !== 'loading') {
 <app-login />
 }
