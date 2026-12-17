@@ -39,8 +39,7 @@ export class CvLibrary {
 
   /** Abre en el editor un CV de la lista (ya trae el contenido). */
   open(item: CvSummary): void {
-    this.store.replace(item.cv);
-    this.markSaved(item.id);
+    this.load(item.id, item.cv);
   }
 
   /** Actualiza el CV abierto o, si no hay (o lo borraron), crea uno nuevo. */
@@ -63,6 +62,26 @@ export class CvLibrary {
     }
   }
 
+  /** Abre en el editor un CV que no está en la lista cargada (p. ej. el editable de un PDF). */
+  async openById(id: string): Promise<void> {
+    const { data, error } = await this.sb.from('cv_documents').select('data').eq('id', id).single();
+    if (error) throw error;
+    this.load(id, parseCv(data.data));
+  }
+
+  /** Guarda un CV nuevo (p. ej. convertido desde un PDF) y lo abre en el editor. */
+  async create(cv: CvModel): Promise<string> {
+    this.store.replace(cv);
+    this.forget();
+    await this.save();
+    return this.currentId()!;
+  }
+
+  /** Si el CV abierto tiene cambios sin guardar, pide confirmar antes de reemplazarlo. */
+  confirmDiscard(): boolean {
+    return !this.dirty() || confirm('El CV abierto tiene cambios sin guardar. ¿Continuar y perderlos?');
+  }
+
   /** Empieza un CV en blanco que todavía no está guardado. */
   startNew(): void {
     this.store.clear();
@@ -73,6 +92,11 @@ export class CvLibrary {
     const { error } = await this.sb.from('cv_documents').delete().eq('id', id);
     if (error) throw error;
     if (id === this.currentId()) this.forget();
+  }
+
+  private load(id: string, cv: CvModel): void {
+    this.store.replace(cv);
+    this.markSaved(id, cv);
   }
 
   private markSaved(id: string, cv = this.store.cv()): void {

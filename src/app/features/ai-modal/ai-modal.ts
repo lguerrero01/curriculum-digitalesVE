@@ -1,6 +1,7 @@
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { AtsPromptService } from '../../core/services/ats-prompt.service';
 import { CvStore } from '../../core/services/cv-store.service';
+import { copyField } from '../../core/utils/text';
 
 @Component({
   selector: 'app-ai-modal',
@@ -42,14 +43,7 @@ export class AiModal {
   }
 
   protected async copy(preview: HTMLTextAreaElement): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(this.prompt());
-      this.status.set('Prompt copiado.');
-    } catch {
-      preview.focus();
-      preview.select();
-      this.status.set('Texto seleccionado. Usa el comando de copiar de tu dispositivo.');
-    }
+    this.status.set(await copyField(preview));
   }
 
   protected apply(reply: HTMLTextAreaElement): void {

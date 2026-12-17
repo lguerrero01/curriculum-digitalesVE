@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
-import { CvModel, parseCvJson, richFields, SKILL_TARGET } from '../models/cv.model';
+import {
+  createEmptyCv, cursoVacio, CvModel, experienciaVacia, formacionVacia, parseCvJson, referenciaVacia, richFields, SKILL_TARGET,
+} from '../models/cv.model';
 
 const htmlFields = richFields.join(', ');
 
@@ -37,5 +39,33 @@ export class AtsPromptService {
       ...cv, personal: { ...cv.personal, foto: current.personal.foto, fotoForma: current.personal.fotoForma },
       plantilla: current.plantilla, colorPrincipal: current.colorPrincipal, ordenSecciones: current.ordenSecciones,
     };
+  }
+
+  /**
+   * Prompt para pasar un CV en PDF a los campos del editor. Transcribe sin reescribir: para
+   * optimizarlo después está el prompt ATS del editor. Sin texto (PDF escaneado), pide adjuntar el PDF.
+   */
+  buildExtractionPrompt(text: string): string {
+    const { plantilla, colorPrincipal, mostrarIconos, alineacion, alineacionSecciones, ordenSecciones, ...fields } = createEmptyCv();
+    const shape = {
+      ...fields,
+      personal: { ...fields.personal, foto: undefined, fotoForma: undefined },
+      experiencias: [experienciaVacia], formacion: [formacionVacia], cursos: [cursoVacio], referencias: [referenciaVacia], idiomas: [''],
+    };
+    return [
+      'Convierte el currículum de abajo en un objeto JSON con exactamente esta estructura. Transcribe fielmente: no inventes, no resumas y no reescribas; corrige solo errores evidentes de ortografía. Deja vacío lo que no aparezca.',
+      'Pon cada empleo en experiencias (el más reciente primero), cada estudio en formacion, cada curso o certificación en cursos y cada idioma como texto en idiomas. Si el CV no trae referencias, deja referencias como lista vacía.',
+      `habilidadesTecnicas y aptitudes van como HTML con una lista <ul> y un <li> por elemento. Los campos ${htmlFields} pueden llevar HTML usando solo <p>, <br>, <strong>, <em>, <u>, <ul> y <li>, sin atributos.`,
+      'Devuelve únicamente el JSON, sin Markdown ni comentarios.',
+      'ESTRUCTURA',
+      JSON.stringify(shape, null, 2),
+      'CURRÍCULUM',
+      text.trim() || 'El texto no se pudo extraer (PDF escaneado): toma los datos del PDF adjunto.',
+    ].join('\n\n');
+  }
+
+  /** CV nuevo a partir de la respuesta de la IA al prompt de extracción. */
+  parseExtraction(text: string): CvModel {
+    return this.parseAiResponse(text, createEmptyCv());
   }
 }

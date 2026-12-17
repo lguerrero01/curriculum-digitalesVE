@@ -4,29 +4,50 @@ import { CvLibrary, CvSummary } from '../../core/services/cv-library.service';
 import { trackPageScale } from '../../core/utils/page-size';
 import { searchable } from '../../core/utils/text';
 import { TemplateSwitcher } from '../templates/template-switcher';
+import { PdfLibrary } from './pdf-library';
 
 /** "Mis CVs": cuadrícula con la miniatura de cada CV guardado, para buscarlo, abrirlo o eliminarlo. */
 @Component({
   selector: 'app-library',
-  imports: [DatePipe, TemplateSwitcher],
+  imports: [DatePipe, TemplateSwitcher, PdfLibrary],
   template: `
     <div class="heading">
       <div>
         <h1>Mis CVs</h1>
-        <p>{{ summary() }}</p>
+        <p>{{ tab() === 'pdfs' ? pdfSummary() : summary() }}</p>
       </div>
       <div class="tools">
         <label class="search">
           <span class="cdk-visually-hidden">Buscar CV</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
-          <input type="search" placeholder="Buscar por nombre o cargo" [value]="query()" (input)="query.set($any($event.target).value)">
+          <input type="search" [placeholder]="tab() === 'pdfs' ? 'Buscar por nombre' : 'Buscar por nombre o cargo'" [value]="query()" (input)="query.set($any($event.target).value)">
         </label>
-        <button type="button" class="solid" (click)="startNew()">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-          Nuevo CV
-        </button>
+        @if (tab() === 'pdfs') {
+          <button type="button" class="solid" [disabled]="pdfs.uploading()" (click)="pdfs.pick()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M5 14v6h14v-6"/></svg>
+            Subir PDFs
+          </button>
+        } @else {
+          <button type="button" class="solid" (click)="startNew()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Nuevo CV
+          </button>
+        }
       </div>
     </div>
+
+    <div class="kinds" role="tablist" aria-label="Tipo de CV">
+      <button type="button" role="tab" id="tab-editables" aria-controls="panel-editables" [attr.aria-selected]="tab() === 'editables'" (click)="tab.set('editables')">
+        Editables <span class="count">{{ items().length }}</span>
+      </button>
+      <button type="button" role="tab" id="tab-pdfs" aria-controls="panel-pdfs" [attr.aria-selected]="tab() === 'pdfs'" (click)="tab.set('pdfs')">
+        PDFs <span class="count">{{ pdfs.count() }}</span>
+      </button>
+    </div>
+
+    <app-pdf-library #pdfs id="panel-pdfs" role="tabpanel" aria-labelledby="tab-pdfs" [hidden]="tab() !== 'pdfs'" [query]="query()" (opened)="opened.emit()" />
+
+    <div id="panel-editables" role="tabpanel" aria-labelledby="tab-editables" [hidden]="tab() !== 'editables'">
 
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
 
@@ -82,6 +103,8 @@ import { TemplateSwitcher } from '../templates/template-switcher';
       </ul>
     }
 
+    </div>
+
     <!-- Vista previa para leer el CV completo sin abrirlo en el editor. -->
     <dialog #dialog class="preview-dialog" aria-labelledby="preview-title" (close)="previewing.set(null)" (click)="$event.target === dialog && dialog.close()">
       @if (previewing(); as item) {
@@ -106,67 +129,7 @@ import { TemplateSwitcher } from '../templates/template-switcher';
       }
     </dialog>
   `,
-  styles: `
-    :host { display: block; }
-    .heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-lg); }
-    h1 { margin: 0; font: 700 clamp(1.5rem, 3vw, 2.25rem)/1.2 Poppins, sans-serif; }
-    .heading p { margin: 4px 0 0; color: var(--color-muted); }
-    .tools { display: flex; align-items: center; gap: var(--space-sm); flex: 1 1 340px; justify-content: flex-end; }
-    .tools > button { white-space: nowrap; }
-    .search { position: relative; display: block; flex: 1 1 auto; min-width: 0; max-width: 360px; }
-    @media (max-width: 640px) { .search { max-width: none; } }
-    .search svg { position: absolute; left: 12px; inset-block: 0; margin-block: auto; color: var(--color-muted); }
-    .search input { padding-left: 40px; border-radius: 10px; }
-
-    .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(14px, 2vw, 24px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
-    @media (max-width: 480px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .card { position: relative; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--color-border); border-radius: 14px; overflow: hidden; transition: box-shadow .2s, translate .2s, border-color .2s; }
-    @media (hover: hover) { .card:hover { box-shadow: 0 12px 28px #0f172a1f; translate: 0 -2px; } }
-    .card.current { border-color: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary); }
-
-    /* Hoja carta a escala: el ancho real (816px) se reduce al ancho de la tarjeta. */
-    .thumb { position: relative; display: block; width: 100%; aspect-ratio: 8.5 / 11; min-height: 0; padding: 0; border: 0; border-bottom: 1px solid var(--color-border); border-radius: 0; background: #dfe6ed; overflow: hidden; }
-    .thumb:hover { background: #dfe6ed; }
-    .thumb:focus-visible { outline-offset: -3px; }
-    .page-scale { position: absolute; top: 0; left: 0; width: 816px; transform-origin: top left; pointer-events: none; background: white; }
-    .page-placeholder { position: absolute; inset: 0; background: white; }
-    .open-hint { position: absolute; inset: auto 12px 12px auto; padding: 6px 14px; border-radius: 999px; background: var(--color-primary); color: white; font-weight: 700; font-size: .85rem; opacity: 0; translate: 0 6px; transition: opacity .2s, translate .2s; }
-    .thumb:focus-visible .open-hint, .card:hover .open-hint { opacity: 1; translate: 0 0; }
-
-    .info { display: flex; align-items: start; gap: 8px; padding: 12px 12px 14px; }
-    .text { display: grid; gap: 2px; min-width: 0; flex: 1; }
-    .text strong { font-family: Poppins, sans-serif; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .text span { color: var(--color-muted); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .text small { color: var(--color-muted); font-size: .78rem; margin-top: 4px; }
-    .icon { width: 40px; min-height: 40px; padding: 0; border-color: transparent; color: var(--color-muted); background: transparent; }
-    .icon:hover { color: var(--color-primary); }
-    .delete:hover { color: var(--color-error); background: #fdecec; }
-    .info .icon { margin-inline-start: -6px; }
-    .open-hint { display: inline-flex; align-items: center; gap: 6px; }
-    .open-hint svg { width: 16px; height: 16px; }
-
-    .preview-dialog { width: min(900px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; overflow: hidden; display: none; flex-direction: column; }
-    .preview-dialog[open] { display: flex; }
-    .preview-head { align-items: center; gap: 8px; padding: 12px 12px 12px 20px; border-bottom: 1px solid var(--color-border); background: var(--surface); }
-    .preview-head h2 { font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .preview-head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sheet { overflow: auto; padding: clamp(8px, 3vw, 32px); background: #dfe6ed; display: flex; justify-content: center; }
-    .sheet-page { width: 816px; flex-shrink: 0; box-shadow: 0 4px 16px #0f172a26; }
-    .badge { position: absolute; bottom: 12px; left: 12px; padding: 3px 10px; border-radius: 999px; background: var(--color-primary); color: white; font-size: .75rem; font-weight: 700; }
-
-    .skeleton .thumb, .skeleton .info span { background: linear-gradient(90deg, #e6ebf0 25%, #f3f6f9 50%, #e6ebf0 75%) 0 0 / 200% 100%; animation: shimmer 1.2s infinite linear; }
-    .skeleton .info { flex-direction: column; }
-    .skeleton .info span { display: block; height: 12px; width: 70%; border-radius: 6px; }
-    .skeleton .info span + span { width: 45%; }
-    @keyframes shimmer { to { background-position: -200% 0; } }
-
-    .empty { display: grid; justify-items: center; gap: 8px; padding: clamp(32px, 8vw, 72px) 16px; text-align: center; background: var(--surface); border: 1px dashed var(--color-border); border-radius: 16px; }
-    .empty svg { width: 48px; height: 48px; color: var(--color-primary); stroke-width: 1.4; }
-    .empty h2 { margin: 8px 0 0; font: 600 1.2rem/1.3 Poppins, sans-serif; }
-    .empty p { margin: 0 0 8px; color: var(--color-muted); max-width: 40ch; }
-    .empty-search { color: var(--color-muted); }
-    @media (prefers-reduced-motion: reduce) { .card, .open-hint, .skeleton * { transition: none; animation: none; } }
-  `,
+  styleUrl: './library.scss',
 })
 export class Library implements OnInit {
   protected readonly library = inject(CvLibrary);
@@ -177,6 +140,12 @@ export class Library implements OnInit {
   protected readonly loading = signal(true);
   protected readonly error = signal('');
   protected readonly thumbScale = signal(0.25);
+  protected readonly tab = signal<'editables' | 'pdfs'>('editables');
+  private readonly pdfLibrary = viewChild.required(PdfLibrary);
+  protected readonly pdfSummary = computed(() => {
+    const total = this.pdfLibrary().count();
+    return total === 1 ? '1 PDF guardado' : `${total} PDFs guardados`;
+  });
   protected readonly summary = computed(() => {
     const total = this.items().length;
     return this.loading() ? 'Cargando…' : total === 1 ? '1 CV guardado' : `${total} CVs guardados`;
@@ -212,13 +181,13 @@ export class Library implements OnInit {
   }
 
   protected openCv(item: CvSummary): void {
-    if (!this.confirmDiscard()) return;
+    if (!this.library.confirmDiscard()) return;
     this.library.open(item);
     this.opened.emit();
   }
 
   protected startNew(): void {
-    if (!this.confirmDiscard()) return;
+    if (!this.library.confirmDiscard()) return;
     this.library.startNew();
     this.opened.emit();
   }
@@ -231,9 +200,6 @@ export class Library implements OnInit {
     });
   }
 
-  private confirmDiscard(): boolean {
-    return !this.library.dirty() || confirm('El CV abierto tiene cambios sin guardar. ¿Continuar y perderlos?');
-  }
 
   private async run(task: () => Promise<void>): Promise<void> {
     this.error.set('');
