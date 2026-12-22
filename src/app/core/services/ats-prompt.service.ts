@@ -19,7 +19,7 @@ Legibilidad y extensión 10-10`;
 @Injectable({ providedIn: 'root' })
 export class AtsPromptService {
   buildPrompt(cv: CvModel): string {
-    const data = { ...cv, personal: { ...cv.personal, foto: '' } };
+    const data = { ...cv, idiomaPlantilla: undefined, personal: { ...cv.personal, foto: '' } };
     return [
       ATS_PROMPT,
       `Devuelve únicamente un objeto JSON válido con las mismas claves, tipos y estructura que los datos de entrada. No uses Markdown. Conserva los hechos y datos de contacto sin inventar información. Deja vacío lo que no puedas inferir de los datos. Devuelve habilidadesTecnicas y aptitudes como cadenas HTML, cada una con una lista <ul> de exactamente ${SKILL_TARGET} elementos <li>. Usa <li></li> para las entradas sin datos. Deja personal.foto como cadena vacía.`,
@@ -37,7 +37,7 @@ export class AtsPromptService {
     const cv = parseCvJson(json, current);
     return {
       ...cv, personal: { ...cv.personal, foto: current.personal.foto, fotoForma: current.personal.fotoForma },
-      plantilla: current.plantilla, colorPrincipal: current.colorPrincipal, ordenSecciones: current.ordenSecciones,
+      plantilla: current.plantilla, idiomaPlantilla: current.idiomaPlantilla, colorPrincipal: current.colorPrincipal, ordenSecciones: current.ordenSecciones,
     };
   }
 
@@ -46,7 +46,7 @@ export class AtsPromptService {
    * optimizarlo después está el prompt ATS del editor. Sin texto (PDF escaneado), pide adjuntar el PDF.
    */
   buildExtractionPrompt(text: string): string {
-    const { plantilla, colorPrincipal, mostrarIconos, alineacion, alineacionSecciones, ordenSecciones, ...fields } = createEmptyCv();
+    const { plantilla, idiomaPlantilla, colorPrincipal, mostrarIconos, alineacion, alineacionSecciones, ordenSecciones, ...fields } = createEmptyCv();
     const shape = {
       ...fields,
       personal: { ...fields.personal, foto: undefined, fotoForma: undefined },

@@ -3,7 +3,7 @@ import { Component, computed, ElementRef, inject, signal, viewChild } from '@ang
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SwUpdate } from '@angular/service-worker';
 import { EMPTY, filter, map } from 'rxjs';
-import { alineaciones } from './core/models/cv.model';
+import { alineaciones, idiomasPlantilla } from './core/models/cv.model';
 import { contrastWithWhite } from './core/utils/color';
 import { CvStore } from './core/services/cv-store.service';
 import { cvFileName, ExportService } from './core/services/export.service';
@@ -40,6 +40,7 @@ export class App {
     { label: 'Modernas', templates: Object.values(templateRegistry).filter(item => item.grupo === 'modernas') },
   ];
   protected readonly alineaciones = alineaciones;
+  protected readonly idiomas = idiomasPlantilla;
   protected readonly keepOrder = () => 0;
   protected readonly accentSamples = [
     { label: 'Azul', hex: '#2563EB' },

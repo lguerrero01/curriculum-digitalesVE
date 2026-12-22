@@ -1,5 +1,6 @@
 import { computed } from '@angular/core';
-import { CvModel, SeccionId, seccionLabels, Alineacion } from '../models/cv.model';
+import { CvModel, SeccionId, Alineacion } from '../models/cv.model';
+import { titulosSeccion } from '../models/titulos-seccion';
 import { escapeText, isRichEmpty, richEntries } from './rich-text';
 import { nonempty } from './text';
 
@@ -83,7 +84,7 @@ export function cvContent(model: () => CvModel) {
     const heading = titulo.trim();
     const html = rich(contenido);
     return {
-      adicionalTitulo: heading || seccionLabels.adicional,
+      adicionalTitulo: heading,
       adicional: html,
       adicionalVisible: Boolean(heading || html),
     };
@@ -98,10 +99,10 @@ export function cvContent(model: () => CvModel) {
     nonempty([item.empresa, item.cargo, item.fechas]).join(' | '))));
 
   return computed(() => {
-    const { ordenSecciones, mostrarIconos, alineacionSecciones } = model();
+    const { ordenSecciones, idiomaPlantilla, mostrarIconos, alineacionSecciones } = model();
     const { nombre, cargo, foto } = personal();
     return {
-      ordenSecciones, alineacionSecciones, nombre: nombre.trim(), cargo: cargo.trim(), foto, mostrarIconos,
+      ordenSecciones, idiomaPlantilla, alineacionSecciones, nombre: nombre.trim(), cargo: cargo.trim(), foto, mostrarIconos,
       contacto: contacto(), perfil: perfilRich(), objetivo: objetivoRich(), experiencias: experiencias(),
       formacion: formacionEntries(), formacionJobs: formacion(), cursos: cursos(),
       habilidades: habilidades(), aptitudes: aptitudes(), idiomas: idiomas(),
@@ -128,6 +129,7 @@ export function sectionVisible(section: Pick<AtsSection, 'visible' | 'entries' |
 }
 
 export function atsSections(cv: CvContent): AtsSection[] {
+  const titulos = titulosSeccion[cv.idiomaPlantilla];
   const sections: Record<SeccionId, Omit<AtsSection, 'id' | 'heading'> & { heading?: string }> = {
     perfil: { entries: cv.perfil ? [cv.perfil] : [], bullets: false },
     objetivo: { entries: cv.objetivo ? [cv.objetivo] : [], bullets: false },
@@ -137,9 +139,9 @@ export function atsSections(cv: CvContent): AtsSection[] {
     formacion: { entries: cv.formacion, jobs: cv.formacionJobs, bullets: true },
     cursos: { entries: cv.cursos, bullets: true },
     idiomas: { entries: cv.idiomas, bullets: true },
-    adicional: { heading: cv.adicionalTitulo, entries: cv.adicional ? [cv.adicional] : [], bullets: false, visible: cv.adicionalVisible },
+    adicional: { heading: cv.adicionalTitulo || titulos.adicional, entries: cv.adicional ? [cv.adicional] : [], bullets: false, visible: cv.adicionalVisible },
     referencias: { entries: cv.referencias, bullets: false },
   };
   const align = (id: SeccionId) => (cv.alineacionSecciones as Partial<Record<SeccionId, Alineacion | ''>>)[id] || undefined;
-  return cv.ordenSecciones.map(id => ({ id, heading: seccionLabels[id], align: align(id), ...sections[id] }));
+  return cv.ordenSecciones.map(id => ({ id, heading: titulos[id], align: align(id), ...sections[id] }));
 }

@@ -55,6 +55,10 @@ En **Datos personales** puedes añadir sitio web (`sitioWeb`), GitHub, Instagram
 
 `colorPrincipal` guarda el acento elegido como `#RRGGBB`. Con una cadena vacía, la vista previa y la impresión usan el color de la plantilla y Word usa `#075487` en los títulos de sección. Word conserva la estructura ATS común.
 
+## Idioma de la plantilla
+
+**Idioma de la plantilla** cambia los títulos de las secciones a español, inglés, italiano, portugués o francés en la vista previa, el PDF y Word. No traduce los datos escritos ni el subtítulo personalizado. Se guarda con cada CV (`idiomaPlantilla`); los CVs anteriores quedan en español. Los textos están en `src/app/core/models/titulos-seccion.ts`.
+
 ## Instalar la app
 
 - En Chrome o Edge para Android y escritorio, pulsa **Instalar app** cuando aparezca en el encabezado y confirma en el navegador.

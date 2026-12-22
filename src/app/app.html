@@ -114,6 +114,13 @@
             }
           </select>
         </label>
+        <label>Idioma de la plantilla (solo títulos)
+          <select #language (change)="store.selectLanguage($any(language.value))">
+            @for (option of idiomas | keyvalue: keepOrder; track option.key) {
+              <option [value]="option.key" [selected]="option.key === store.cv().idiomaPlantilla">{{ option.value }}</option>
+            }
+          </select>
+        </label>
         <label>Alineación del texto
           <select #align (change)="store.selectAlignment($any(align.value))">
             @for (option of alineaciones | keyvalue: keepOrder; track option.key) {

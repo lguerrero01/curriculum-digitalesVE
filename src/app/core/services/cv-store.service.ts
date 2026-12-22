@@ -1,5 +1,5 @@
 import { computed, effect, Injectable, signal } from '@angular/core';
-import { createEmptyCv, CvModel, imageDataUrl, parseCvJson, Plantilla, Alineacion } from '../models/cv.model';
+import { createEmptyCv, CvModel, imageDataUrl, parseCvJson, Plantilla, Alineacion, IdiomaPlantilla } from '../models/cv.model';
 import { normalizeAccent } from '../utils/color';
 
 const draftKey = 'curriculum-digitales-ve:draft';
@@ -29,6 +29,10 @@ export class CvStore {
 
   select(plantilla: Plantilla): void {
     this.draft.update(cv => cv.plantilla === plantilla ? cv : { ...cv, plantilla });
+  }
+
+  selectLanguage(idiomaPlantilla: IdiomaPlantilla): void {
+    this.draft.update(cv => cv.idiomaPlantilla === idiomaPlantilla ? cv : { ...cv, idiomaPlantilla });
   }
 
   selectAccent(value: string): void {

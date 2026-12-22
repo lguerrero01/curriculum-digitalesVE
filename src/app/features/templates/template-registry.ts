@@ -15,7 +15,8 @@ export interface TemplateSpec {
   inputs?: { variant: ModernVariant; contactLayout: 'inline' | 'column' };
   accentDefault: string;
   zonas: Record<'main' | 'sidebar', SeccionId[]>;
-  headings?: Partial<Record<SeccionId, string>>;
+  /** Secciones con título breve o sin título; el resto usa el título completo. */
+  headings?: Partial<Record<SeccionId, 'corto' | 'oculto'>>;
   skillsDisplay: 'bullets' | 'tags' | 'columns';
   jobsDisplay: 'list' | 'timeline';
   photoSlot: 'header' | 'sidebar' | 'none';
@@ -24,11 +25,11 @@ export interface TemplateSpec {
 
 const allSections = Object.keys(seccionLabels) as SeccionId[];
 const singleColumn = { main: allSections, sidebar: [] };
-const shortSkillHeadings = { habilidades: 'Habilidades', aptitudes: 'Aptitudes' };
+const shortSkillHeadings = { habilidades: 'corto', aptitudes: 'corto' } as const;
 const harvard: Omit<TemplateSpec, 'id' | 'label'> = {
   grupo: 'clasicas', component: HarvardLayout, accentDefault: '#174f78',
   zonas: singleColumn,
-  headings: { perfil: '', ...shortSkillHeadings },
+  headings: { perfil: 'oculto', ...shortSkillHeadings },
   skillsDisplay: 'columns', jobsDisplay: 'list', photoSlot: 'header',
 };
 
@@ -44,7 +45,7 @@ export const templateRegistry: Record<Plantilla, TemplateSpec> = {
   ejecutiva: {
     id: 'ejecutiva', label: 'Ejecutiva', grupo: 'clasicas', component: Ejecutiva, accentDefault: '#075487',
     zonas: { ...singleColumn, main: allSections.filter(id => !ejecutivaSidebar.includes(id)), sidebar: ejecutivaSidebar },
-    headings: { perfil: '', cursos: 'Cursos realizados', ...shortSkillHeadings },
+    headings: { perfil: 'oculto', cursos: 'corto', ...shortSkillHeadings },
     skillsDisplay: 'bullets', jobsDisplay: 'list', photoSlot: 'sidebar', referencesBulleted: true,
   },
   harvard: { ...harvard, id: 'harvard', label: 'Harvard con foto' },

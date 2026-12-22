@@ -20,6 +20,17 @@ export const seccionesAlineables = ['habilidades', 'aptitudes', 'formacion'] as 
 export type AlineacionSecciones = Record<typeof seccionesAlineables[number], Alineacion | ''>;
 const esAlineacion = (value: unknown): value is Alineacion => Object.hasOwn(alineaciones, String(value));
 
+/** Idiomas de los títulos de la plantilla. Los datos que escribe la persona no se traducen. */
+export const idiomasPlantilla = {
+  es: 'Español',
+  en: 'Inglés',
+  it: 'Italiano',
+  pt: 'Portugués',
+  fr: 'Francés',
+} as const;
+export type IdiomaPlantilla = keyof typeof idiomasPlantilla;
+const esIdiomaPlantilla = (value: unknown): value is IdiomaPlantilla => Object.hasOwn(idiomasPlantilla, String(value));
+
 export const seccionLabels = {
   perfil: 'Perfil profesional',
   objetivo: 'Objetivo profesional',
@@ -66,6 +77,8 @@ export interface CvModel {
   referencias: Referencia[];
   idiomas: string[];
   plantilla: Plantilla;
+  /** Idioma de los títulos de sección; el contenido queda como se escribió. */
+  idiomaPlantilla: IdiomaPlantilla;
   colorPrincipal: string;
   mostrarIconos: boolean;
   alineacion: Alineacion;
@@ -85,7 +98,7 @@ export function createEmptyCv(): CvModel {
     personal: { ...personalTextDefaults, fotoForma: 'rectangulo' },
     perfil: '', objetivo: '', habilidadesTecnicas: '', aptitudes: '',
     experiencias: [], formacion: [], cursos: [], referencias: [], idiomas: [],
-    plantilla: 'ejecutiva', colorPrincipal: '', mostrarIconos: true, alineacion: 'justificado',
+    plantilla: 'ejecutiva', idiomaPlantilla: 'es', colorPrincipal: '', mostrarIconos: true, alineacion: 'justificado',
     alineacionSecciones: { habilidades: '', aptitudes: '', formacion: '' }, adicional: { titulo: '', contenido: '' },
   };
 }
@@ -148,6 +161,7 @@ export function parseCv(value: unknown): CvModel {
     : array(data['referencias']).map(value => row(referenciaVacia, value));
   return {
     personal, plantilla, mostrarIconos, colorPrincipal: normalizeAccent(data['colorPrincipal']),
+    idiomaPlantilla: esIdiomaPlantilla(data['idiomaPlantilla']) ? data['idiomaPlantilla'] : defaults.idiomaPlantilla,
     alineacion: esAlineacion(data['alineacion']) ? data['alineacion'] : defaults.alineacion,
     alineacionSecciones: Object.fromEntries(seccionesAlineables.map(id => {
       const value = object(data['alineacionSecciones'] ?? {})[id];
